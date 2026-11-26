@@ -1,0 +1,10 @@
+{
+  "case": "第七个音",
+  "validation": "manual-browser-playthrough",
+  "date": "2026-11-23",
+  "score": 80,
+  "culprit_correct": true,
+  "culprit": "周弦",
+  "result_page_reached": true,
+  "notes": "玩家从首页进入案件、提交推理并到达结果页；真凶判断正确，最终得分 80。"
+}
