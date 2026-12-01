@@ -11,6 +11,10 @@ const ui = {
   objective: $("#sceneObjective"),
   soundToggle: $("#soundToggle"),
   soundLabel: $("#soundLabel"),
+  originalAudio: $("#originalAudio"),
+  anomalyAudio: $("#anomalyAudio"),
+  masters: $$(".master-card"),
+  listenNote: $("#listenNote"),
   guide: $("#guideButton"),
   guideDialog: $("#guideDialog"),
   closeGuide: $("#closeGuide"),
@@ -22,10 +26,17 @@ const ui = {
   toScene: $("#toSceneButton"),
   listenStage: $("#listenStage"),
   corridorStage: $("#corridorStage"),
+  deductionStage: $("#deductionStage"),
   evidenceStage: $("#evidenceStage"),
   sceneProgress: $("#sceneProgress"),
   clueSheet: $("#clueSheet"),
   toEvidence: $("#toEvidenceButton"),
+  deductionTag: $("#deductionTag"),
+  deductionQuestion: $("#deductionQuestion"),
+  deductionOptions: $("#deductionOptions"),
+  deductionFeedback: $("#deductionFeedback"),
+  deductionFeedbackText: $("#deductionFeedbackText"),
+  deductionNext: $("#deductionNext"),
   suspects: $("#suspectRow"),
   motives: $("#motiveRow"),
   clueThread: $("#clueThread"),
@@ -71,8 +82,12 @@ const state = {
   data: null,
   stage: 1,
   activeTracks: new Set(),
+  playedMasters: new Set(),
+  currentMaster: null,
   discovered: new Set(),
   hotspots: new Set(),
+  solvedDeductions: new Set(),
+  deductionIndex: 0,
   evidence: [],
   culprit: "",
   motive: "",
@@ -178,11 +193,8 @@ function updateAudioUi() {
   });
   ui.activeTracks.textContent = `${state.activeTracks.size} / 4`;
   ui.waveBars.classList.toggle("on", state.activeTracks.size > 0);
-  const ready = state.activeTracks.has("vocal") && state.activeTracks.has("synth");
-  ui.compare.classList.toggle("ready", ready);
-  if (!state.comparePending && !state.discovered.has("voice-memo")) {
-    ui.compare.textContent = ready ? "发现异常 · 开始对比" : "对比两版成品";
-  }
+  const isolated = state.activeTracks.has("vocal") && state.activeTracks.has("synth");
+  ui.channels.classList.toggle("isolated", isolated);
 }
 
 function begin() {
@@ -192,32 +204,81 @@ function begin() {
   ui.opening.classList.add("hidden");
   ui.story.classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
-  showToast("第 1 步：先试听“人声”和“合成器”，再点击比对。");
+  showToast("第 1 步：戴上耳机，先听 A，再听 B，留意中后段多出来的高音。");
 }
 
 function compareTracks() {
-  if (state.comparePending) return;
-  const hasVocal = state.activeTracks.has("vocal");
-  const hasSynth = state.activeTracks.has("synth");
-  tone(164.81, 0.65, "triangle", 0, 0.06);
-  tone(220, 0.65, "sine", 0.18, 0.05);
-  tone(277.18, 0.65, "sine", 0.36, 0.05);
-  if (hasVocal && hasSynth) {
-    state.comparePending = true;
-    ui.compare.disabled = true;
-    ui.compare.textContent = "正在分离叠加音轨…";
-    playAnomaly();
-    state.compareTimer = window.setTimeout(() => {
-      state.discovered.add("voice-memo");
-      state.discovered.add("file-diff");
-      ui.voiceReveal.classList.remove("hidden");
-      ui.compare.textContent = "异常已锁定";
-      state.comparePending = false;
-      ui.voiceReveal.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      showToast("七音琶音已确认：人声与合成器的叠加中出现了额外旋律。");
-    }, 1350);
+  if (state.comparePending || state.playedMasters.size < 2) return;
+  state.comparePending = true;
+  ui.compare.disabled = true;
+  ui.compare.textContent = "正在标记差异…";
+  playAnomaly();
+  state.compareTimer = window.setTimeout(() => {
+    state.discovered.add("voice-memo");
+    state.discovered.add("file-diff");
+    ui.voiceReveal.classList.remove("hidden");
+    ui.compare.textContent = "差异已标记";
+    state.comparePending = false;
+    ui.voiceReveal.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    showToast("你已经听出关键差异。接下来查清楚这串旋律是谁留下的。");
+  }, 1350);
+}
+
+function setupMasterPlayers() {
+  const pairs = {
+    original: { audio: ui.originalAudio, card: $('[data-master="original"]') },
+    anomaly: { audio: ui.anomalyAudio, card: $('[data-master="anomaly"]') },
+  };
+
+  Object.entries(pairs).forEach(([kind, player]) => {
+    player.audio.addEventListener("play", () => {
+      const other = kind === "original" ? pairs.anomaly : pairs.original;
+      if (!other.audio.paused) other.audio.pause();
+      state.currentMaster = kind;
+      ui.masters.forEach((card) => card.classList.remove("playing"));
+      player.card.classList.add("playing");
+      player.card.querySelector(".master-play").textContent = "Ⅱ";
+    });
+
+    player.audio.addEventListener("timeupdate", () => {
+      const progress = player.audio.duration
+        ? Math.min(1, player.audio.currentTime / player.audio.duration)
+        : 0;
+      player.card.querySelector(".master-progress i").style.width = `${progress * 100}%`;
+      if (player.audio.currentTime >= 4.2) markMasterPlayed(kind);
+    });
+
+    const stopPlaying = () => {
+      player.card.classList.remove("playing");
+      player.card.querySelector(".master-play").textContent = "▶";
+    };
+    player.audio.addEventListener("pause", stopPlaying);
+    player.audio.addEventListener("ended", () => {
+      stopPlaying();
+      markMasterPlayed(kind);
+      player.card.querySelector(".master-play").textContent = "↺";
+    });
+    player.audio.muted = !state.soundEnabled;
+    player.card.addEventListener("click", () => {
+      if (player.audio.paused) player.audio.play().catch((error) => {
+        showToast(`音频没有播放：${error.message}`);
+      });
+      else player.audio.pause();
+    });
+  });
+}
+
+function markMasterPlayed(kind) {
+  if (state.playedMasters.has(kind)) return;
+  state.playedMasters.add(kind);
+  $(`[data-master="${kind}"]`).classList.add("played");
+  const remaining = 2 - state.playedMasters.size;
+  if (remaining > 0) {
+    ui.listenNote.textContent = "还差一版。再听另一个版本，留意中后段高处。";
   } else {
-    showToast("只听了常轨。请同时开启“人声”和“合成器”，再比对母带。");
+    ui.compare.disabled = false;
+    ui.compare.textContent = "我听到多出来的旋律了";
+    ui.listenNote.textContent = "现在可以提交你的听觉发现。若还不确定，可以重新听一次。";
   }
 }
 
@@ -275,6 +336,7 @@ function updateSceneAction() {
 }
 
 function goToEvidence() {
+  ui.deductionStage.classList.add("hidden");
   ui.corridorStage.classList.add("hidden");
   ui.evidenceStage.classList.remove("hidden");
   state.stage = 3;
@@ -285,6 +347,73 @@ function goToEvidence() {
   renderClueThread();
   window.scrollTo({ top: 0, behavior: "smooth" });
   showToast("第 3 步：选中一位嫌疑人、一个动机，再钉上三张证据卡。");
+}
+
+function startDeduction() {
+  ui.corridorStage.classList.add("hidden");
+  ui.deductionStage.classList.remove("hidden");
+  state.deductionIndex = 0;
+  state.solvedDeductions.clear();
+  ui.chapterIndex.textContent = "CHAPTER 03";
+  ui.chapterTitle.textContent = "把记录变成推理";
+  ui.objective.textContent = "目标：解释三个矛盾，不要只凭印象选人";
+  setProgress(3);
+  renderDeduction();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderDeduction() {
+  const deduction = state.data.deductions[state.deductionIndex];
+  ui.deductionTag.textContent = `${deduction.tag} · ${state.deductionIndex + 1} / ${state.data.deductions.length}`;
+  ui.deductionQuestion.textContent = deduction.question;
+  ui.deductionOptions.innerHTML = deduction.options.map((option) => `
+    <button class="deduction-option" type="button" data-answer="${option.id}">
+      ${escapeHtml(option.label)}
+    </button>
+  `).join("");
+  ui.deductionOptions.querySelectorAll(".deduction-option").forEach((button) => {
+    button.addEventListener("click", () => answerDeduction(button, deduction));
+  });
+  $$(".deduction-progress i").forEach((bar, index) => {
+    bar.classList.toggle("active", index <= state.deductionIndex);
+  });
+  ui.deductionFeedback.classList.add("hidden");
+  ui.deductionFeedbackText.textContent = "";
+}
+
+function answerDeduction(button, deduction) {
+  if (button.classList.contains("correct")) return;
+  if (button.dataset.answer !== deduction.correct) {
+    button.classList.remove("wrong");
+    void button.offsetWidth;
+    button.classList.add("wrong");
+    ui.deductionFeedbackText.textContent = `还差一步：${deduction.hint}`;
+    ui.deductionFeedback.classList.remove("hidden");
+    tone(155, 0.16, "triangle", 0, 0.07);
+    return;
+  }
+  button.classList.add("correct");
+  state.solvedDeductions.add(deduction.id);
+  ui.deductionOptions.querySelectorAll(".deduction-option").forEach((item) => {
+    item.disabled = true;
+  });
+  ui.deductionFeedbackText.textContent = `推理成立：${deduction.explain}`;
+  ui.deductionFeedback.classList.remove("hidden");
+  const isLast = state.deductionIndex === state.data.deductions.length - 1;
+  ui.deductionNext.textContent = isLast ? "带着结论去证据板 →" : "记录这条推理 →";
+  tone(523.25, 0.42, "sine", 0, 0.09);
+  tone(659.25, 0.5, "sine", 0.11, 0.07);
+}
+
+function nextDeduction() {
+  const isLast = state.deductionIndex === state.data.deductions.length - 1;
+  if (!state.solvedDeductions.has(state.data.deductions[state.deductionIndex].id)) return;
+  if (isLast) {
+    goToEvidence();
+    return;
+  }
+  state.deductionIndex += 1;
+  renderDeduction();
 }
 
 function renderSuspects() {
@@ -487,21 +616,35 @@ function reset() {
   state.comparePending = false;
   state.stage = 1;
   state.activeTracks.clear();
+  state.playedMasters.clear();
+  state.currentMaster = null;
   state.discovered.clear();
   state.hotspots.clear();
+  state.solvedDeductions.clear();
+  state.deductionIndex = 0;
   state.evidence = [];
   state.culprit = "";
   state.motive = "";
   state.result = null;
   state.answer = null;
   ui.voiceReveal.classList.add("hidden");
-  ui.compare.disabled = false;
-  ui.compare.textContent = "对比两版成品";
+  ui.compare.disabled = true;
+  ui.compare.textContent = "先听完 A 和 B";
   ui.compare.classList.remove("ready");
   ui.report.disabled = false;
   ui.report.textContent = "生成结案手记";
   ui.reportOutput.classList.add("hidden");
   ui.reportOutput.textContent = "";
+  ui.originalAudio.pause();
+  ui.anomalyAudio.pause();
+  ui.originalAudio.currentTime = 0;
+  ui.anomalyAudio.currentTime = 0;
+  ui.masters.forEach((card) => {
+    card.classList.remove("playing", "played");
+    card.querySelector(".master-play").textContent = "▶";
+    card.querySelector(".master-progress i").style.width = "0";
+  });
+  ui.listenNote.textContent = "两版都听到中段后，才能提交你的发现。";
   ui.toEvidence.disabled = true;
   ui.sceneProgress.textContent = "0 / 4";
   ui.toEvidence.textContent = "还需检查 4 处物证";
@@ -513,6 +656,7 @@ function reset() {
   ui.story.classList.add("hidden");
   ui.listenStage.classList.remove("hidden");
   ui.corridorStage.classList.add("hidden");
+  ui.deductionStage.classList.add("hidden");
   ui.evidenceStage.classList.add("hidden");
   ui.chapterIndex.textContent = "CHAPTER 01";
   ui.chapterTitle.textContent = "听见不该存在的声音";
@@ -531,6 +675,8 @@ function toggleSound() {
   ui.soundToggle.setAttribute("aria-pressed", String(state.soundEnabled));
   ui.soundLabel.textContent = state.soundEnabled ? "声音开启" : "声音关闭";
   if (state.soundEnabled) tone(261.63, 0.12, "sine", 0, 0.08);
+  ui.originalAudio.muted = !state.soundEnabled;
+  ui.anomalyAudio.muted = !state.soundEnabled;
 }
 
 function showToast(message) {
@@ -555,7 +701,8 @@ function closeGuide() {
 ui.begin.addEventListener("click", begin);
 ui.compare.addEventListener("click", compareTracks);
 ui.toScene.addEventListener("click", goToScene);
-ui.toEvidence.addEventListener("click", goToEvidence);
+ui.toEvidence.addEventListener("click", startDeduction);
+ui.deductionNext.addEventListener("click", nextDeduction);
 ui.judge.addEventListener("click", submitCase);
 ui.report.addEventListener("click", generateReport);
 ui.replay.addEventListener("click", reset);
@@ -576,3 +723,4 @@ $$(".hotspot").forEach((button) => {
 });
 
 boot();
+setupMasterPlayers();

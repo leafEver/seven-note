@@ -34,43 +34,87 @@
       "id": "private-chat",
       "time": "20:52",
       "source": "林澈与周弦的私聊",
-      "title": "门卡被留在控台旁",
+      "title": "20:52 的一段私聊",
       "content": "林澈：「门卡在控台左边，你自己拿。今晚别把我写进制作名单。」周弦回复：「明白。」"
     },
     {
       "id": "access-log",
       "time": "21:12:06",
       "source": "录音棚门禁",
-      "title": "林澈的门卡打开了录音棚",
-      "content": "门禁显示 LIN-CARD 开启 A 棚，持续 12 秒。校内监控没有拍到林澈本人进入，他当时正在舞台直播。"
+      "title": "LIN-CARD 的开门记录",
+      "content": "A 棚门禁在 21:12:06 被 LIN-CARD 打开，持续 12 秒。这段监控没有拍到林澈本人经过门口。"
     },
     {
       "id": "live-video",
       "time": "21:10–21:25",
       "source": "校园音乐节直播",
-      "title": "林澈有不在场画面",
+      "title": "21:10–21:25 的舞台直播",
       "content": "直播全程可见林澈在舞台打鼓，主持人还在 21:16 与他互动。"
     },
     {
       "id": "upload-log",
       "time": "21:16:42",
       "source": "云端母带版本记录",
-      "title": "ZX02 设备上传了替换文件",
-      "content": "旧母带被 `master_v7_demo.wav` 覆盖。上传设备 SESSION-ZX02 登录账号为 zhou.xian，设备名与周弦的工作电脑一致。"
+      "title": "ZX02 的覆盖记录",
+      "content": "旧母带被 master_v7_demo.wav 覆盖。上传会话 SESSION-ZX02，登录账号 zhou.xian；设备登记档案把 ZX02 列为周弦的工作电脑。"
     },
     {
       "id": "voice-memo",
       "time": "21:14:09",
       "source": "录音棚自动同步语音备忘",
-      "title": "七音琶音来自周弦",
-      "content": "周弦低声哼出替换文件里的七音琶音，随后说：「这段旋律，总该署我的名字了吧。」"
+      "title": "21:14:09 的语音备忘",
+      "content": "录音里，周弦低声哼出后来出现在 B 版里的七音旋律，随后说：「这段旋律，总该署我的名字了吧。」"
     },
     {
       "id": "file-diff",
       "time": "21:17:31",
       "source": "文件版本比对",
-      "title": "替换版本删掉了许眠署名",
-      "content": "新文件的作曲栏从「许眠」变为「回声乐队」，并加入一段旧 demo 里没有的七音琶音。"
+      "title": "两版成品的两处不同",
+      "content": "作曲栏从「许眠」变为「回声乐队」；B 版还多出一段 A 版没有的七音上行旋律。"
+    }
+  ],
+  "deductions": [
+    {
+      "id": "door-card",
+      "tag": "时间线",
+      "question": "21:12 的门禁记录显示 LIN-CARD，但 21:10–21:25 的直播里林澈一直在舞台。哪件事最值得追查？",
+      "options": [
+        {"id": "two_locations", "label": "林澈为什么能同时出现在两个地方"},
+        {"id": "card_left", "label": "这张门卡为什么不在林澈手里"},
+        {"id": "no_camera", "label": "录音棚门口为什么没有监控"},
+        {"id": "stage_access", "label": "舞台为什么能进行直播"}
+      ],
+      "correct": "card_left",
+      "hint": "门禁认的是卡，不是站在门里的人。再对比 20:52 的私聊。",
+      "explain": "门卡已经换了手。持卡人林澈和实际进门的人不能直接画等号。"
+    },
+    {
+      "id": "upload-device",
+      "tag": "设备",
+      "question": "21:16:42，旧成品被覆盖。上传会话是 SESSION-ZX02，登录账号是 zhou.xian。谁的设备最可能完成了上传？",
+      "options": [
+        {"id": "zhou", "label": "周弦的工作电脑"},
+        {"id": "lin", "label": "林澈的手机"},
+        {"id": "su", "label": "苏遥的键盘电脑"},
+        {"id": "xu", "label": "许眠的手机"}
+      ],
+      "correct": "zhou",
+      "hint": "把 ZX02、zhou.xian 和设备登记档案放在一起看。",
+      "explain": "上传会话和设备登记都指向周弦的工作电脑，而不是一句模糊的“系统自动生成”。"
+    },
+    {
+      "id": "time-order",
+      "tag": "先后顺序",
+      "question": "语音备份在 21:14:09 出现，替换文件在 21:16:42 上传。哪条解释最符合这个顺序？",
+      "options": [
+        {"id": "melody_before", "label": "有人先留下旋律，随后带这段旋律的文件覆盖旧版"},
+        {"id": "stage_recording", "label": "系统把舞台直播误录进了成品"},
+        {"id": "xu_upload", "label": "许眠为了让署名更醒目而重新上传"},
+        {"id": "never_opened", "label": "两个文件从未被打开过"}
+      ],
+      "correct": "melody_before",
+      "hint": "先看语音里哼出的旋律，再看文件差异中新增了什么。",
+      "explain": "语音早于上传，新增旋律又出现在 B 版里，它们并不是彼此无关的两条记录。"
     }
   ],
   "culprit": {

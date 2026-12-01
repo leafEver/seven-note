@@ -84,19 +84,40 @@
         <aside class="listen-panel">
           <p class="panel-kicker">SOUND LAB</p>
           <h2>四层声音，<br>多了一个音。</h2>
-          <p class="panel-copy">像操作调音台一样，把四层声音逐个打开。原曲里，人声与合成器不会同时叠出完整的七音旋律。</p>
-          <p class="step-tip"><b>先试这条线索</b> 同时开启“人声”和“合成器”，再比对母带。</p>
-          <div class="channel-list" id="channelList"></div>
-          <div class="audio-readout">
-            <span>已开启</span>
-            <b id="activeTracks">0 / 4</b>
-            <div class="wave" id="waveBars" aria-hidden="true"></div>
+          <p class="panel-copy">先完整听两版成品，不要急着看文字。留意中后段高处有没有一串多出来的旋律。</p>
+          <p class="step-tip"><b>先试这条线索</b> 先听 A，再听 B。B 版中后段会重复出现同一串上行音。</p>
+          <div class="master-compare" aria-label="对比两版成品">
+            <audio id="originalAudio" src="assets/audio/original-master.wav" preload="metadata"></audio>
+            <audio id="anomalyAudio" src="assets/audio/anomaly-master.wav" preload="metadata"></audio>
+            <button class="master-card" type="button" data-master="original" aria-label="播放原版成品">
+              <span class="master-disc" aria-hidden="true"><i></i></span>
+              <span class="master-info"><small>VERSION A</small><b>原版成品</b><em>先听这一版</em></span>
+              <span class="master-play" aria-hidden="true">▶</span>
+              <span class="master-progress" aria-hidden="true"><i></i></span>
+            </button>
+            <button class="master-card anomaly-version" type="button" data-master="anomaly" aria-label="播放待发布版本">
+              <span class="master-disc" aria-hidden="true"><i></i></span>
+              <span class="master-info"><small>VERSION B</small><b>待发布版</b><em>再听这一版</em></span>
+              <span class="master-play" aria-hidden="true">▶</span>
+              <span class="master-progress" aria-hidden="true"><i></i></span>
+            </button>
           </div>
-          <button class="action-button" id="compareButton" type="button">对比两版成品</button>
+          <p class="listen-note" id="listenNote">两版都听到中段后，才能提交你的发现。</p>
+          <button class="action-button" id="compareButton" type="button" disabled>先听完 A 和 B</button>
+          <details class="stem-drawer">
+            <summary>想进一步确认？拆开四层声音</summary>
+            <p>这一步可选。把声音拆开后，可以观察异常来自哪两层。</p>
+            <div class="channel-list" id="channelList"></div>
+            <div class="audio-readout">
+              <span>已开启</span>
+              <b id="activeTracks">0 / 4</b>
+              <div class="wave" id="waveBars" aria-hidden="true"></div>
+            </div>
+          </details>
           <div class="clue-reveal hidden" id="voiceReveal" aria-live="polite">
             <small>新线索 · 21:14:09</small>
-            <h3>录进自动同步的语音备忘</h3>
-            <p>“这段旋律，总该署我的名字了吧。”随后是七个逐渐上扬的音。</p>
+            <h3>自动同步留下了一段语音</h3>
+            <p>录音里有人哼出 B 版多出的七音旋律，随后说：“这段旋律，总该署我的名字了吧。”</p>
             <button class="next-button" id="toSceneButton" type="button">去走廊查看时间线 →</button>
           </div>
         </aside>
@@ -136,6 +157,31 @@
             <p class="empty-state">点击左侧场景中的发光物件。</p>
           </div>
           <button class="action-button" id="toEvidenceButton" type="button" disabled>把线索钉上证据板</button>
+        </aside>
+      </section>
+
+      <section class="scene-stage hidden" id="deductionStage">
+        <div class="deduction-visual">
+          <img src="assets/case-board.svg" alt="">
+          <div class="logic-thread" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="logic-node node-a"><small>21:12</small><b>门禁</b></div>
+          <div class="logic-node node-b"><small>21:14</small><b>语音</b></div>
+          <div class="logic-node node-c"><small>21:16</small><b>上传</b></div>
+          <div class="logic-node node-d"><small>21:10–25</small><b>直播</b></div>
+          <p class="deduction-visual-copy">不要猜。先让时间和物件自己说话。</p>
+        </div>
+        <aside class="deduction-panel">
+          <p class="panel-kicker">DETECTIVE NOTES</p>
+          <div class="deduction-progress">
+            <span id="deductionTag">推理 1 / 3</span>
+            <div><i></i><i></i><i></i></div>
+          </div>
+          <h2 id="deductionQuestion">案件正在展开。</h2>
+          <div class="deduction-options" id="deductionOptions"></div>
+          <div class="deduction-feedback hidden" id="deductionFeedback" aria-live="polite">
+            <p id="deductionFeedbackText"></p>
+            <button class="next-button" id="deductionNext" type="button">继续推演 →</button>
+          </div>
         </aside>
       </section>
 
