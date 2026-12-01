@@ -7,24 +7,28 @@
     {
       "id": "lin",
       "name": "林澈",
+      "code": "L.C.",
       "role": "鼓手 · 门卡持有人",
       "statement": "21:10 到 21:25 我一直在舞台做直播，门卡早就借给周弦了。"
     },
     {
       "id": "zhou",
       "name": "周弦",
+      "code": "Z.X.",
       "role": "录音师 · 负责母带",
       "statement": "我 21:08 就离开学校了。上传记录可能是系统自动生成。"
     },
     {
       "id": "su",
       "name": "苏遥",
+      "code": "S.Y.",
       "role": "键盘手 · 第一个听见异常",
       "statement": "我发现新版少了许眠的署名，才把两个文件都下载下来比较。"
     },
     {
       "id": "xu",
       "name": "许眠",
+      "code": "X.M.",
       "role": "主唱 · 《晚风未寄》作曲者",
       "statement": "我只想把原版按时发出去，没有理由毁掉自己的歌。"
     }
@@ -33,37 +37,37 @@
     {
       "id": "private-chat",
       "time": "20:52",
-      "source": "林澈与周弦的私聊",
-      "title": "20:52 的一段私聊",
-      "content": "林澈：「门卡在控台左边，你自己拿。今晚别把我写进制作名单。」周弦回复：「明白。」"
+      "source": "L.C. 与 Z.X. 的私聊",
+      "title": "删掉姓名的私聊",
+      "content": "L.C.：「门卡在控台左边，你自己拿。今晚别把我写进制作名单。」Z.X. 回复：「明白。」"
     },
     {
       "id": "access-log",
       "time": "21:12:06",
       "source": "录音棚门禁",
       "title": "LIN-CARD 的开门记录",
-      "content": "A 棚门禁在 21:12:06 被 LIN-CARD 打开，持续 12 秒。这段监控没有拍到林澈本人经过门口。"
+      "content": "A 棚门禁在 21:12:06 被 LIN-CARD 打开，持续 12 秒。门口监控里没有拍到持卡人 L.C. 经过。"
     },
     {
       "id": "live-video",
       "time": "21:10–21:25",
       "source": "校园音乐节直播",
-      "title": "21:10–21:25 的舞台直播",
-      "content": "直播全程可见林澈在舞台打鼓，主持人还在 21:16 与他互动。"
+      "title": "没有中断的舞台画面",
+      "content": "直播全程可见 L.C. 在舞台打鼓，21:16 主持人还与他互动。画面没有离开舞台。"
     },
     {
       "id": "upload-log",
       "time": "21:16:42",
       "source": "云端母带版本记录",
-      "title": "ZX02 的覆盖记录",
-      "content": "旧母带被 master_v7_demo.wav 覆盖。上传会话 SESSION-ZX02，登录账号 zhou.xian；设备登记档案把 ZX02 列为周弦的工作电脑。"
+      "title": "一次覆盖上传",
+      "content": "master_v7_demo.wav 覆盖了旧母带。会话 ZX02，账号 Z.X.；设备档案把 ZX02 列为 Z.X. 的工作电脑。"
     },
     {
       "id": "voice-memo",
       "time": "21:14:09",
       "source": "录音棚自动同步语音备忘",
-      "title": "21:14:09 的语音备忘",
-      "content": "录音里，周弦低声哼出后来出现在 B 版里的七音旋律，随后说：「这段旋律，总该署我的名字了吧。」"
+      "title": "七音旋律的语音来源",
+      "content": "系统匹配声纹 Z.X.。录音里有人哼出 B 版新增的七音旋律，随后说：「这段旋律，总该署我的名字了吧。」"
     },
     {
       "id": "file-diff",
@@ -77,10 +81,10 @@
     {
       "id": "door-card",
       "tag": "时间线",
-      "question": "21:12 的门禁记录显示 LIN-CARD，但 21:10–21:25 的直播里林澈一直在舞台。哪件事最值得追查？",
+      "question": "21:12 的门禁记录显示 LIN-CARD，但舞台直播中的 L.C. 一直没有离开。哪件事最值得追查？",
       "options": [
-        {"id": "two_locations", "label": "林澈为什么能同时出现在两个地方"},
-        {"id": "card_left", "label": "这张门卡为什么不在林澈手里"},
+        {"id": "two_locations", "label": "L.C. 为什么能同时出现在两个地方"},
+        {"id": "card_left", "label": "这张门卡为什么不在持卡人 L.C. 手里"},
         {"id": "no_camera", "label": "录音棚门口为什么没有监控"},
         {"id": "stage_access", "label": "舞台为什么能进行直播"}
       ],
@@ -91,15 +95,15 @@
     {
       "id": "upload-device",
       "tag": "设备",
-      "question": "21:16:42，旧成品被覆盖。上传会话是 SESSION-ZX02，登录账号是 zhou.xian。谁的设备最可能完成了上传？",
+      "question": "21:16:42，旧成品被覆盖。上传会话是 ZX02，账号是 Z.X.。谁的设备最可能完成了上传？",
       "options": [
-        {"id": "zhou", "label": "周弦的工作电脑"},
-        {"id": "lin", "label": "林澈的手机"},
-        {"id": "su", "label": "苏遥的键盘电脑"},
-        {"id": "xu", "label": "许眠的手机"}
+        {"id": "zhou", "label": "Z.X. 的工作电脑"},
+        {"id": "lin", "label": "L.C. 的手机"},
+        {"id": "su", "label": "S.Y. 的键盘电脑"},
+        {"id": "xu", "label": "X.M. 的手机"}
       ],
       "correct": "zhou",
-      "hint": "把 ZX02、zhou.xian 和设备登记档案放在一起看。",
+      "hint": "把 ZX02、账号 Z.X. 和设备登记档案放在一起看。",
       "explain": "上传会话和设备登记都指向周弦的工作电脑，而不是一句模糊的“系统自动生成”。"
     },
     {
@@ -109,7 +113,7 @@
       "options": [
         {"id": "melody_before", "label": "有人先留下旋律，随后带这段旋律的文件覆盖旧版"},
         {"id": "stage_recording", "label": "系统把舞台直播误录进了成品"},
-        {"id": "xu_upload", "label": "许眠为了让署名更醒目而重新上传"},
+        {"id": "xu_upload", "label": "X.M. 为了让署名更醒目而重新上传"},
         {"id": "never_opened", "label": "两个文件从未被打开过"}
       ],
       "correct": "melody_before",

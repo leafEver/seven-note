@@ -18,6 +18,14 @@ const ui = {
   guide: $("#guideButton"),
   guideDialog: $("#guideDialog"),
   closeGuide: $("#closeGuide"),
+  clueDialog: $("#clueDialog"),
+  closeClue: $("#closeClue"),
+  closeClueAction: $("#closeClueAction"),
+  clueArtwork: $("#clueArtwork"),
+  clueSource: $("#clueSource"),
+  clueTitleDialog: $("#clueTitle"),
+  clueDescription: $("#clueDescription"),
+  clueQuestion: $("#clueQuestion"),
   channels: $("#channelList"),
   activeTracks: $("#activeTracks"),
   waveBars: $("#waveBars"),
@@ -38,8 +46,10 @@ const ui = {
   deductionFeedbackText: $("#deductionFeedbackText"),
   deductionNext: $("#deductionNext"),
   suspects: $("#suspectRow"),
+  testimony: $("#suspectTestimony"),
   motives: $("#motiveRow"),
   clueThread: $("#clueThread"),
+  evidenceDetail: $("#evidenceDetail"),
   selectedCount: $("#selectedCount"),
   judge: $("#judgeButton"),
   score: $("#scoreValue"),
@@ -77,6 +87,74 @@ const clueIcons = {
   "voice-memo": '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 18v-4M8 23V9M12 26V6M16 21V11M20 25V7M24 19v-6M28 16v0"/></svg>',
   "file-diff": '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="11" height="22" rx="2"/><rect x="18" y="5" width="11" height="22" rx="2"/><path d="M7 12h4M7 17h4M22 12h4M22 19h4"/></svg>',
 };
+
+const clueVisuals = {
+  "access-log": `
+    <div class="visual-record access-visual">
+      <div class="door-scanner"><i></i><span>LC-03</span></div>
+      <div class="access-stamp"><small>21:12:06</small><b>STUDIO A</b><em>ACCESS GRANTED</em></div>
+      <div class="camera-slash">监控画面：无人经过</div>
+    </div>`,
+  "private-chat": `
+    <div class="visual-record chat-visual">
+      <div class="phone-shell">
+        <span class="phone-notch"></span>
+        <div class="chat-line left"><small>20:52 · L.C.</small><p>门卡在左边，你自己拿。</p></div>
+        <div class="chat-line right"><small>Z.X.</small><p>明白。</p></div>
+        <div class="chat-typing"><i></i><i></i><i></i></div>
+      </div>
+    </div>`,
+  "upload-log": `
+    <div class="visual-record upload-visual">
+      <div class="laptop-shell">
+        <div class="upload-screen">
+          <div><span>SESSION</span><b>ZX02</b></div>
+          <div><span>ACCOUNT</span><b>Z.X.</b></div>
+          <div class="upload-file"><i>↑</i><span>master_v7_demo.wav</span></div>
+          <div class="upload-time">21:16:42 · UPLOAD COMPLETE</div>
+        </div>
+        <span class="laptop-base"></span>
+      </div>
+    </div>`,
+  "live-video": `
+    <div class="visual-record video-visual">
+      <div class="video-frame">
+        <span class="stage-beam beam-one"></span><span class="stage-beam beam-two"></span>
+        <span class="drummer"></span>
+        <div class="video-label"><i></i> LIVE <time>21:16</time></div>
+      </div>
+    </div>`,
+  "voice-memo": `
+    <div class="visual-record voice-visual">
+      <div class="voice-orb"><i></i></div>
+      <div class="seven-wave">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="voice-meta"><small>21:14:09</small><b>VOICE SYNC / Z.X.</b></div>
+    </div>`,
+  "file-diff": `
+    <div class="visual-record diff-visual">
+      <div class="file-panel before"><small>A 版</small><b>作曲：许眠</b><span>7 个音</span></div>
+      <div class="diff-arrow">≠</div>
+      <div class="file-panel after"><small>B 版</small><b>作曲：回声乐队</b><span>14 个音</span></div>
+    </div>`,
+};
+
+const clueQuestions = {
+  "access-log": "卡属于 L.C.，但 L.C. 的直播画面能解释这次开门吗？",
+  "private-chat": "卡为什么会在别人手里？这句话能解释门禁记录吗？",
+  "upload-log": "“系统自动生成”能解释账号和设备的对应关系吗？",
+  "live-video": "L.C. 不在门口，那么开门的究竟是谁？",
+  "voice-memo": "B 版多出的七音，与这段语音里的旋律是什么关系？",
+  "file-diff": "署名被删、旋律被加，这两件事像一次误传吗？",
+};
+
+const hotspotObjects = [
+  { id: "access-log", label: "门禁记录", icon: "⌁" },
+  { id: "private-chat", label: "手机私聊", icon: "▤" },
+  { id: "upload-log", label: "工作电脑", icon: "▣" },
+  { id: "live-video", label: "直播画面", icon: "◉" },
+];
 
 const state = {
   data: null,
@@ -154,6 +232,7 @@ async function boot() {
     renderChannels();
     renderSuspects();
     renderMotives();
+    renderClueSheet();
     ui.begin.disabled = false;
   } catch (error) {
     showToast(`案件载入失败：${error.message}`);
@@ -304,26 +383,37 @@ function inspectClue(button) {
     button.classList.add("found");
     tone(392, 0.16, "sine", 0, 0.1);
     renderClueSheet();
-    const clue = state.data.clues.find((item) => item.id === id);
-    showToast(`已记录线索：${clue.title}`);
   }
   updateSceneAction();
+  openClue(id);
 }
 
 function renderClueSheet() {
-  const clues = state.data.clues.filter((clue) => state.discovered.has(clue.id));
-  ui.clueSheet.innerHTML = clues.map((clue) => `
-    <article class="scene-clue">
-      <span class="clue-heading">
-        <span class="clue-icon">${clueIcons[clue.id] || ""}</span>
-        <span class="clue-title-wrap">
-          <small>${escapeHtml(clue.time)} · ${escapeHtml(clue.source)}</small>
-          <b>${escapeHtml(clue.title)}</b>
-        </span>
-      </span>
-      <p>${escapeHtml(clue.content)}</p>
-    </article>
-  `).join("");
+  ui.clueSheet.innerHTML = `<div class="evidence-slots">${hotspotObjects.map((item) => {
+    const found = state.hotspots.has(item.id);
+    return `
+      <button class="evidence-slot ${found ? "found" : "locked"}" type="button" data-clue="${item.id}" ${found ? "" : "disabled"}>
+        <span class="slot-icon">${found ? clueIcons[item.id] : item.icon}</span>
+        <span><b>${item.label}</b><small>${found ? "点击重新查看" : "尚未找到"}</small></span>
+        <i>${found ? "✓" : "?"}</i>
+      </button>
+    `;
+  }).join("")}</div>`;
+  ui.clueSheet.querySelectorAll(".evidence-slot.found").forEach((button) => {
+    button.addEventListener("click", () => openClue(button.dataset.clue));
+  });
+}
+
+function openClue(id) {
+  const clue = state.data.clues.find((item) => item.id === id);
+  if (!clue) return;
+  ui.clueArtwork.innerHTML = clueVisuals[id] || "";
+  ui.clueSource.textContent = `${clue.time} · ${clue.source}`;
+  ui.clueTitleDialog.textContent = clue.title;
+  ui.clueDescription.textContent = clue.content;
+  ui.clueQuestion.textContent = clueQuestions[id] || "这条记录与哪条事实冲突？";
+  if (typeof ui.clueDialog.showModal === "function") ui.clueDialog.showModal();
+  else ui.clueDialog.setAttribute("open", "");
 }
 
 function updateSceneAction() {
@@ -422,8 +512,7 @@ function renderSuspects() {
       <img class="suspect-portrait" src="${portraits[person.id]}" alt="">
       <span class="suspect-initial">${escapeHtml(person.name[0])}</span>
       <b>${escapeHtml(person.name)}</b>
-      <small>${escapeHtml(person.role)}</small>
-      <span class="suspect-statement">${escapeHtml(person.statement)}</span>
+      <small>${escapeHtml(person.code || "")} · ${escapeHtml(person.role)}</small>
     </button>
   `).join("");
   ui.suspects.querySelectorAll(".suspect-card").forEach((button) => {
@@ -432,6 +521,8 @@ function renderSuspects() {
       ui.suspects.querySelectorAll(".suspect-card").forEach((item) => {
         item.classList.toggle("selected", item === button);
       });
+      const person = state.data.suspects.find((item) => item.id === state.culprit);
+      ui.testimony.textContent = `${person.name}（${person.code}）证词：${person.statement}`;
       updateVerdictUi();
       tone(220, 0.14, "triangle", 0, 0.08);
     });
@@ -467,7 +558,6 @@ function renderClueThread() {
           <b>${escapeHtml(clue.title)}</b>
         </span>
       </span>
-      <p>${escapeHtml(clue.content)}</p>
     </button>
   `).join("");
   ui.clueThread.querySelectorAll(".thread-clue").forEach((button) => {
@@ -477,6 +567,8 @@ function renderClueThread() {
 
 function toggleEvidence(button) {
   const id = button.dataset.clue;
+  const clue = state.data.clues.find((item) => item.id === id);
+  ui.evidenceDetail.textContent = `${clue.title}：${clue.content}`;
   if (state.evidence.includes(id)) {
     state.evidence = state.evidence.filter((item) => item !== id);
   } else if (state.evidence.length >= 3) {
@@ -648,9 +740,11 @@ function reset() {
   ui.toEvidence.disabled = true;
   ui.sceneProgress.textContent = "0 / 4";
   ui.toEvidence.textContent = "还需检查 4 处物证";
-  ui.clueSheet.innerHTML = '<p class="empty-state">点击左侧场景中的发光物件。</p>';
+  renderClueSheet();
   $$(".hotspot").forEach((item) => item.classList.remove("found"));
   $$(".suspect-card, .motive-choice, .thread-clue").forEach((item) => item.classList.remove("selected"));
+  ui.testimony.textContent = "点一张人物卡，查看他的证词。";
+  ui.evidenceDetail.textContent = "点一张证据卡查看原始记录；再点一次可以取消。";
   ui.result.classList.add("hidden");
   ui.opening.classList.remove("hidden");
   ui.story.classList.add("hidden");
@@ -711,6 +805,11 @@ ui.guide.addEventListener("click", openGuide);
 ui.closeGuide.addEventListener("click", closeGuide);
 ui.guideDialog.addEventListener("click", (event) => {
   if (event.target === ui.guideDialog) closeGuide();
+});
+ui.closeClue.addEventListener("click", () => ui.clueDialog.close());
+ui.closeClueAction.addEventListener("click", () => ui.clueDialog.close());
+ui.clueDialog.addEventListener("click", (event) => {
+  if (event.target === ui.clueDialog) ui.clueDialog.close();
 });
 ui.classic.addEventListener("click", () => { window.location.href = "index-classic.html"; });
 ui.homeLink.addEventListener("click", (event) => {

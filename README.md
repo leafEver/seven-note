@@ -62,6 +62,7 @@ cp config.example.json config.json
 | `server.py` | 本地网页服务和可选 AI 接口 |
 | `index-classic.html` | 保留的文字版游戏入口 |
 | `tests/test_judge.py` | 正确解、错误推理和干扰证据测试 |
+| `tests/test_content.py` | 线索、推理题和人物代号的数据一致性测试 |
 
 ## 验证
 
@@ -71,7 +72,7 @@ python3 -m unittest discover -s tests -v
 
 目前验证过：
 
-- 三组评分测试全部通过。
+- 六组评分与内容一致性测试全部通过。
 - A/B 音频在无异常段落完全一致，B 版两处异常段落有清晰可听的音量与音高变化。
 - 正确答案得到 100 分，并返回凶手、动机和三条证据。
 - 已完成一次真实浏览器通关，并保存游玩记录。

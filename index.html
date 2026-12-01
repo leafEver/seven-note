@@ -149,12 +149,11 @@
 
         <aside class="clue-panel">
           <p class="panel-kicker">THE CORRIDOR</p>
-          <h2>门卡属于林澈，<br>进门的人也是他吗？</h2>
-          <p class="panel-copy">检查画面里的四件物证。找到门卡、直播、设备和聊天之间的矛盾。</p>
-          <p class="step-tip"><b>不要漏掉</b> 四件物证都点开，图标变成绿色后才能继续。</p>
+          <h2>点开四个物件，<br>别急着相信记录。</h2>
+          <p class="panel-copy">找出时间、设备和身份对不上的地方。已找到的物件会亮起绿灯。</p>
           <div class="scene-progress"><span>已检查</span><b id="sceneProgress">0 / 4</b></div>
           <div class="clue-sheet" id="clueSheet" aria-live="polite">
-            <p class="empty-state">点击左侧场景中的发光物件。</p>
+            <p class="empty-state">从左边的场景开始调查。</p>
           </div>
           <button class="action-button" id="toEvidenceButton" type="button" disabled>把线索钉上证据板</button>
         </aside>
@@ -202,8 +201,10 @@
         <div class="proof-board">
           <img class="board-art" src="assets/case-board.svg" alt="">
           <div class="suspect-row" id="suspectRow"></div>
+          <p class="testimony-strip" id="suspectTestimony" aria-live="polite">点一张人物卡，查看他的证词。</p>
           <div class="red-string" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="clue-thread" id="clueThread"></div>
+          <p class="evidence-detail" id="evidenceDetail" aria-live="polite">点一张证据卡查看原始记录；再点一次可以取消。</p>
         </div>
 
         <div class="verdict-drawer">
@@ -272,7 +273,21 @@
         <p>选凶手、动机和三张关键证据，提交判断。</p>
       </article>
     </div>
-    <p class="guide-foot">每一项检查都会留下记录。卡住时，就找“还没变成绿色”的物件。</p>
+    <p class="guide-foot">物证里会出现 L.C.、Z.X. 等案件代号。先对照人物档案，再决定把哪三条证据钉在一起。</p>
+  </dialog>
+  <dialog class="clue-dialog" id="clueDialog">
+    <button class="dialog-close" id="closeClue" type="button" aria-label="关闭物证">×</button>
+    <div class="clue-artwork" id="clueArtwork" aria-hidden="true"></div>
+    <div class="clue-dialog-copy">
+      <p class="panel-kicker" id="clueSource">EVIDENCE</p>
+      <h2 id="clueTitle">调查记录</h2>
+      <p id="clueDescription"></p>
+      <div class="clue-question">
+        <small>留一个问题</small>
+        <b id="clueQuestion">这条记录和哪一条事实冲突？</b>
+      </div>
+      <button class="play-button" id="closeClueAction" type="button">记入调查 <span>→</span></button>
+    </div>
   </dialog>
   <div class="toast hidden" id="toast" role="status"></div>
   <script src="experience.js"></script>
