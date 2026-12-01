@@ -507,6 +507,18 @@ h1 em { color: var(--wine-light); font-style: normal; }
 .action-button { width: 100%; margin-top: 18px; }
 .action-button.ready { box-shadow: 0 0 0 5px rgba(241,189,106,.09), 0 12px 32px rgba(0,0,0,.3); animation: ready-pulse 1.7s ease-in-out infinite; }
 .action-button:disabled { opacity: 0.35; cursor: not-allowed; }
+.fallback-button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border: 0;
+  background: transparent;
+  color: #aaa09b;
+  cursor: pointer;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .clue-reveal {
   margin-top: 18px; padding: 18px;
   border: 1px solid rgba(241,189,106,0.37);
@@ -913,6 +925,39 @@ footer {
 .guide-grid b { display: block; margin-top: 12px; font-size: 15px; }
 .guide-grid p { margin: 6px 0 0; color: #b9ada7; font-size: 13px; line-height: 1.65; }
 .guide-foot { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--line); color: #c4b8b1; font-size: 13px; line-height: 1.7; }
+.wave-dialog {
+  width: min(820px, calc(100% - 28px));
+  padding: clamp(28px, 5vw, 52px);
+  border: 1px solid var(--line-hot);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 80% 0, rgba(129,228,194,.1), transparent 38%),
+    #141017;
+  color: var(--cream);
+  box-shadow: 0 38px 130px rgba(0,0,0,.82);
+}
+.wave-dialog::backdrop { background: rgba(3,3,6,.8); backdrop-filter: blur(8px); }
+.wave-dialog h2 { margin-bottom: 10px; font-size: clamp(30px, 5vw, 48px); line-height: 1.1; letter-spacing: -.045em; }
+.wave-dialog > p:not(.panel-kicker):not(.wave-feedback) { color: #bcb1ab; font-size: 13px; line-height: 1.7; }
+.wave-choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 24px 0 18px; }
+.wave-choice-grid button {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: rgba(255,255,255,.025);
+  color: var(--cream);
+  cursor: pointer;
+  text-align: left;
+}
+.wave-choice-grid button:hover { border-color: var(--gold); }
+.wave-choice-grid button.correct { border-color: var(--mint); background: rgba(129,228,194,.06); }
+.wave-choice-grid button.wrong { border-color: var(--wine-light); animation: nudge 280ms ease; }
+.wave-choice-grid button > span { font-size: 14px; font-weight: 800; }
+.wave-track { display: flex; align-items: center; gap: 3px; height: 90px; margin-top: 14px; }
+.wave-track i { flex: 1; min-width: 2px; border-radius: 4px; background: #4f4654; }
+.wave-track i.hot { background: var(--gold); box-shadow: 0 0 14px rgba(241,189,106,.32); }
+.wave-feedback { min-height: 26px; color: #c9bdb6; font-size: 13px; }
+.wave-dialog .play-button { margin-top: 8px; }
 .clue-dialog {
   width: min(930px, calc(100% - 28px));
   max-height: min(760px, calc(100vh - 28px));
@@ -1075,6 +1120,7 @@ footer {
   .laptop { right: 5%; bottom: 110px; }
   .monitor { right: 15%; top: 90px; }
   .channel-list { grid-template-columns: 1fr; }
+  .wave-choice-grid { grid-template-columns: 1fr; }
   .evidence-slots { grid-template-columns: 1fr; }
   .clue-dialog-copy { padding: 28px 24px 32px; }
   .clue-artwork { min-height: 280px; }

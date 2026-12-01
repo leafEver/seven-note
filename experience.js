@@ -13,6 +13,12 @@ const ui = {
   soundLabel: $("#soundLabel"),
   masters: $$(".master-card"),
   listenNote: $("#listenNote"),
+  visualCompare: $("#visualCompareButton"),
+  waveDialog: $("#waveDialog"),
+  closeWave: $("#closeWave"),
+  waveFeedback: $("#waveFeedback"),
+  waveContinue: $("#waveContinue"),
+  waveOptions: $$("[data-wave]"),
   guide: $("#guideButton"),
   guideDialog: $("#guideDialog"),
   closeGuide: $("#closeGuide"),
@@ -254,6 +260,47 @@ function setupMasterPlayers() {
   });
 }
 
+function setupWaveCompare() {
+  const original = [];
+  const anomaly = [];
+  for (let index = 0; index < 42; index += 1) {
+    const base = 24 + Math.round(Math.abs(Math.sin(index * 0.86)) * 42);
+    original.push(base);
+    const hot = index >= 16 && index <= 22;
+    anomaly.push(hot ? 64 + (index - 16) * 5 : base);
+  }
+  $("#waveOriginal").innerHTML = original.map((height) => `<i style="height:${height}%"></i>`).join("");
+  $("#waveAnomaly").innerHTML = anomaly.map((height, index) => `<i class="${index >= 16 && index <= 22 ? "hot" : ""}" style="height:${height}%"></i>`).join("");
+}
+
+function openWaveCompare() {
+  ui.waveFeedback.textContent = "选一版提交。";
+  ui.waveContinue.classList.add("hidden");
+  ui.waveOptions.forEach((button) => {
+    button.disabled = false;
+    button.classList.remove("correct", "wrong");
+  });
+  if (typeof ui.waveDialog.showModal === "function") ui.waveDialog.showModal();
+  else ui.waveDialog.setAttribute("open", "");
+}
+
+function answerWave(button) {
+  if (button.dataset.wave !== "anomaly") {
+    button.classList.remove("wrong");
+    void button.offsetWidth;
+    button.classList.add("wrong");
+    ui.waveFeedback.textContent = "再看一遍两版波形中间较窄、较高的峰。";
+    return;
+  }
+  button.classList.add("correct");
+  ui.waveOptions.forEach((item) => { item.disabled = true; });
+  ui.waveFeedback.textContent = "差异已找到。即使听不到声音，也能继续调查。";
+  ui.waveContinue.classList.remove("hidden");
+  markMasterPlayed("original");
+  markMasterPlayed("anomaly");
+  tone(523.25, 0.32, "sine", 0, 0.07);
+}
+
 function createNoiseBuffer(ctx) {
   if (state.noiseBuffer) return state.noiseBuffer;
   const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
@@ -450,14 +497,22 @@ function playMasterPreview(kind) {
   const ctx = ensureAudio();
   if (!ctx) {
     showToast("当前浏览器无法启动声音。请换用 Safari、Chrome 或 Edge。");
+    openWaveCompare();
     return;
   }
   const card = $(`[data-master="${kind}"]`);
   card.querySelector(".master-progress i").style.width = "0";
-  const bus = createPreviewBus(ctx);
-  const start = ctx.currentTime + 0.06;
-  schedulePreviewMusic(ctx, bus, start, kind);
-  state.previewBus = bus;
+  let bus;
+  try {
+    bus = createPreviewBus(ctx);
+    state.previewBus = bus;
+    schedulePreviewMusic(ctx, bus, ctx.currentTime + 0.06, kind);
+  } catch (error) {
+    stopPreview();
+    console.error(error);
+    openWaveCompare();
+    return;
+  }
   state.currentMaster = kind;
   state.previewStartedAt = performance.now();
   ui.masters.forEach((item) => item.classList.remove("playing"));
@@ -878,6 +933,7 @@ function reset() {
   ui.report.textContent = "生成结案手记";
   ui.reportOutput.classList.add("hidden");
   ui.reportOutput.textContent = "";
+  if (ui.waveDialog.open) ui.waveDialog.close();
   ui.masters.forEach((card) => {
     card.classList.remove("playing", "played");
     card.querySelector(".master-play").textContent = "▶";
@@ -938,6 +994,18 @@ function closeGuide() {
 
 ui.begin.addEventListener("click", begin);
 ui.compare.addEventListener("click", compareTracks);
+ui.visualCompare.addEventListener("click", openWaveCompare);
+ui.waveOptions.forEach((button) => {
+  button.addEventListener("click", () => answerWave(button));
+});
+ui.closeWave.addEventListener("click", () => ui.waveDialog.close());
+ui.waveContinue.addEventListener("click", () => {
+  ui.waveDialog.close();
+  ui.listenNote.textContent = "差异已确认，可以继续。";
+});
+ui.waveDialog.addEventListener("click", (event) => {
+  if (event.target === ui.waveDialog) ui.waveDialog.close();
+});
 ui.toScene.addEventListener("click", goToScene);
 ui.toEvidence.addEventListener("click", startDeduction);
 ui.deductionNext.addEventListener("click", nextDeduction);
@@ -967,3 +1035,4 @@ $$(".hotspot").forEach((button) => {
 
 boot();
 setupMasterPlayers();
+setupWaveCompare();

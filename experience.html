@@ -101,6 +101,7 @@
           </div>
           <p class="listen-note" id="listenNote">先听 A，再听 B。</p>
           <button class="action-button" id="compareButton" type="button" disabled>先听完 A 和 B</button>
+          <button class="fallback-button" id="visualCompareButton" type="button">听不到声音？用波形继续</button>
           <div class="clue-reveal hidden" id="voiceReveal" aria-live="polite">
             <small>新线索 · 21:14:09</small>
             <h3>自动同步留下了一段语音</h3>
@@ -270,6 +271,24 @@
       <p id="clueDescription"></p>
       <button class="play-button" id="closeClueAction" type="button">记入调查 <span>→</span></button>
     </div>
+  </dialog>
+  <dialog class="wave-dialog" id="waveDialog">
+    <button class="dialog-close" id="closeWave" type="button" aria-label="关闭波形对照">×</button>
+    <p class="panel-kicker">VISUAL LISTENING</p>
+    <h2>哪一版多出了一串高音？</h2>
+    <p>比较两条波形中间较窄、较高的峰。点你选中的那一版。</p>
+    <div class="wave-choice-grid">
+      <button type="button" data-wave="original">
+        <span>A 版</span>
+        <div class="wave-track" id="waveOriginal" aria-hidden="true"></div>
+      </button>
+      <button type="button" data-wave="anomaly">
+        <span>B 版</span>
+        <div class="wave-track" id="waveAnomaly" aria-hidden="true"></div>
+      </button>
+    </div>
+    <p class="wave-feedback" id="waveFeedback">选一版提交。</p>
+    <button class="play-button hidden" id="waveContinue" type="button">差异已确认，继续调查 <span>→</span></button>
   </dialog>
   <div class="toast hidden" id="toast" role="status"></div>
   <script src="experience.js"></script>
