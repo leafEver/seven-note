@@ -561,8 +561,8 @@ h1 em { color: var(--wine-light); font-style: normal; }
   border: 1px solid rgba(241,189,106,0.2); animation: halo 2.8s infinite;
 }
 .hotspot i { color: var(--gold); font-size: 20px; font-style: normal; }
-.hotspot b { font-size: 10px; }
-.hotspot small { color: #8a7e7f; font-size: 7px; }
+.hotspot b { font-size: 12px; }
+.hotspot small { color: #9d9192; font-size: 9px; }
 .hotspot.found { border-color: var(--mint); opacity: 0.68; }
 .hotspot.found::after {
   content: "✓";
@@ -910,9 +910,9 @@ footer {
 .guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 24px; }
 .guide-grid article { padding: 18px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255,255,255,.03); }
 .guide-grid svg { width: 56px; height: 56px; fill: none; stroke: var(--gold); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.guide-grid b { display: block; margin-top: 12px; font-size: 12px; }
-.guide-grid p { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
-.guide-foot { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--line); color: #b7aaa5; font-size: 11px; line-height: 1.7; }
+.guide-grid b { display: block; margin-top: 12px; font-size: 15px; }
+.guide-grid p { margin: 6px 0 0; color: #b9ada7; font-size: 13px; line-height: 1.65; }
+.guide-foot { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--line); color: #c4b8b1; font-size: 13px; line-height: 1.7; }
 .clue-dialog {
   width: min(930px, calc(100% - 28px));
   max-height: min(760px, calc(100vh - 28px));
