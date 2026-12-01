@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "config.json"
 DEFAULT_BASE_URL = "https://api.moark.com/v1"
 DEFAULT_MODEL = "internlm3-8b-instruct"
-DEFAULT_HOST = "0.0.0.0"
+DEFAULT_HOST = "127.0.0.1"
 PUBLIC_FILES = {
     "/",
     "/index.html",
