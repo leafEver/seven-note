@@ -6,8 +6,10 @@ from __future__ import annotations
 import glob
 import json
 import os
+import socket
 import ssl
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -19,6 +21,20 @@ ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "config.json"
 DEFAULT_BASE_URL = "https://api.moark.com/v1"
 DEFAULT_MODEL = "internlm3-8b-instruct"
+DEFAULT_HOST = "0.0.0.0"
+PUBLIC_FILES = {
+    "/",
+    "/index.html",
+    "/experience.html",
+    "/index-classic.html",
+    "/experience.css",
+    "/styles.css",
+    "/experience.js",
+    "/app.js",
+    "/game_data.json",
+    "/favicon.svg",
+    "/api/status",
+}
 
 
 def configure_ca_bundle() -> None:
@@ -110,6 +126,17 @@ def build_report_prompt(result: dict) -> str:
     )
 
 
+def local_network_address() -> str | None:
+    """Return the address other devices on the same Wi-Fi can use."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.connect(("10.255.255.255", 1))
+            address = probe.getsockname()[0]
+        return address if not address.startswith("127.") else None
+    except OSError:
+        return None
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -126,6 +153,17 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def public_path(self) -> str | None:
+        path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
+        if path in PUBLIC_FILES:
+            return path
+        if path.startswith("/assets/") and Path(path).suffix in {".svg", ".wav"}:
+            return path
+        return None
+
+    def reject_private_path(self) -> None:
+        self.send_error(404, "File not found")
+
     def read_json(self) -> dict:
         length = int(self.headers.get("Content-Length", "0"))
         if length <= 0 or length > 64_000:
@@ -136,6 +174,9 @@ class Handler(SimpleHTTPRequestHandler):
         return payload
 
     def do_GET(self) -> None:
+        if self.public_path() is None:
+            self.reject_private_path()
+            return
         if self.path == "/api/status":
             self.send_json(
                 {
@@ -147,6 +188,12 @@ class Handler(SimpleHTTPRequestHandler):
             return
         super().do_GET()
 
+    def do_HEAD(self) -> None:
+        if self.public_path() is None:
+            self.reject_private_path()
+            return
+        super().do_HEAD()
+
     def do_POST(self) -> None:
         if self.path not in ("/api/judge", "/api/report"):
             self.send_json({"error": "Not found"}, 404)
@@ -156,6 +203,12 @@ class Handler(SimpleHTTPRequestHandler):
             result = judge(payload)
             if self.path == "/api/judge":
                 self.send_json({"result": result})
+                return
+            if self.client_address[0] not in {"127.0.0.1", "::1"}:
+                self.send_json(
+                    {"error": "AI 结案叙述只在运行游戏的本机可用。", "result": result},
+                    403,
+                )
                 return
             if not CONFIG_VALUES["api_key"]:
                 self.send_json({"error": "AI 结案陈词未启用。", "result": result}, 503)
@@ -175,10 +228,17 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main() -> None:
+    host = os.environ.get("HOST", DEFAULT_HOST).strip() or DEFAULT_HOST
     port = int(os.environ.get("PORT", "8790"))
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = ThreadingHTTPServer((host, port), Handler)
     print("第七个音")
-    print(f"打开 http://127.0.0.1:{port}")
+    print(f"本机打开 http://127.0.0.1:{port}")
+    if host == "0.0.0.0":
+        address = local_network_address()
+        if address:
+            print(f"同一 Wi-Fi 的手机打开 http://{address}:{port}")
+        else:
+            print("同一 Wi-Fi 打开 http://<这台电脑的局域网 IP>:" + str(port))
     print("评分：确定性规则")
     print("AI 结案陈词：" + ("已配置" if CONFIG_VALUES["api_key"] else "未配置"))
     try:
