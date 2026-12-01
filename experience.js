@@ -11,8 +11,6 @@ const ui = {
   objective: $("#sceneObjective"),
   soundToggle: $("#soundToggle"),
   soundLabel: $("#soundLabel"),
-  originalAudio: $("#originalAudio"),
-  anomalyAudio: $("#anomalyAudio"),
   masters: $$(".master-card"),
   listenNote: $("#listenNote"),
   guide: $("#guideButton"),
@@ -141,6 +139,11 @@ const state = {
   stage: 1,
   playedMasters: new Set(),
   currentMaster: null,
+  previewBus: null,
+  previewFrame: null,
+  previewMarkTimer: null,
+  previewEndTimer: null,
+  previewStartedAt: 0,
   discovered: new Set(),
   hotspots: new Set(),
   solvedDeductions: new Set(),
@@ -152,6 +155,7 @@ const state = {
   answer: null,
   audioContext: null,
   masterGain: null,
+  noiseBuffer: null,
   soundEnabled: true,
   compareTimer: null,
   comparePending: false,
@@ -223,6 +227,7 @@ function begin() {
 
 function compareTracks() {
   if (state.comparePending || state.playedMasters.size < 2) return;
+  stopPreview();
   state.comparePending = true;
   ui.compare.disabled = true;
   ui.compare.textContent = "正在标记差异…";
@@ -237,47 +242,263 @@ function compareTracks() {
 }
 
 function setupMasterPlayers() {
-  const pairs = {
-    original: { audio: ui.originalAudio, card: $('[data-master="original"]') },
-    anomaly: { audio: ui.anomalyAudio, card: $('[data-master="anomaly"]') },
-  };
-
-  Object.entries(pairs).forEach(([kind, player]) => {
-    player.audio.addEventListener("play", () => {
-      const other = kind === "original" ? pairs.anomaly : pairs.original;
-      if (!other.audio.paused) other.audio.pause();
-      state.currentMaster = kind;
-      ui.masters.forEach((card) => card.classList.remove("playing"));
-      player.card.classList.add("playing");
-      player.card.querySelector(".master-play").textContent = "Ⅱ";
-    });
-
-    player.audio.addEventListener("timeupdate", () => {
-      const progress = player.audio.duration
-        ? Math.min(1, player.audio.currentTime / player.audio.duration)
-        : 0;
-      player.card.querySelector(".master-progress i").style.width = `${progress * 100}%`;
-      if (player.audio.currentTime >= 4.2) markMasterPlayed(kind);
-    });
-
-    const stopPlaying = () => {
-      player.card.classList.remove("playing");
-      player.card.querySelector(".master-play").textContent = "▶";
-    };
-    player.audio.addEventListener("pause", stopPlaying);
-    player.audio.addEventListener("ended", () => {
-      stopPlaying();
-      markMasterPlayed(kind);
-      player.card.querySelector(".master-play").textContent = "↺";
-    });
-    player.audio.muted = !state.soundEnabled;
-    player.card.addEventListener("click", () => {
-      if (player.audio.paused) player.audio.play().catch((error) => {
-        showToast(`音频没有播放：${error.message}`);
-      });
-      else player.audio.pause();
+  ui.masters.forEach((card) => {
+    card.addEventListener("click", () => {
+      const kind = card.dataset.master;
+      if (state.currentMaster === kind && state.previewBus) {
+        stopPreview();
+      } else {
+        playMasterPreview(kind);
+      }
     });
   });
+}
+
+function createNoiseBuffer(ctx) {
+  if (state.noiseBuffer) return state.noiseBuffer;
+  const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  let seed = 707;
+  for (let index = 0; index < data.length; index += 1) {
+    seed = (seed * 16807) % 2147483647;
+    data[index] = (seed / 1073741823.5) - 1;
+  }
+  state.noiseBuffer = buffer;
+  return buffer;
+}
+
+function pannedNode(ctx, node, pan, destination) {
+  if (typeof ctx.createStereoPanner !== "function") {
+    node.connect(destination);
+    return;
+  }
+  const panner = ctx.createStereoPanner();
+  panner.pan.value = pan;
+  node.connect(panner);
+  panner.connect(destination);
+}
+
+function schedulePad(ctx, bus, frequency, start, duration, volume = 0.026, pan = 0) {
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(1450, start);
+  filter.Q.value = 0.45;
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.linearRampToValueAtTime(volume, start + 0.55);
+  gain.gain.setValueAtTime(volume, start + duration - 0.55);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  filter.connect(gain);
+  pannedNode(ctx, gain, pan, bus);
+  [-4, 0, 4].forEach((detune) => {
+    const oscillator = ctx.createOscillator();
+    oscillator.type = "triangle";
+    oscillator.frequency.value = frequency;
+    oscillator.detune.value = detune;
+    oscillator.connect(filter);
+    oscillator.start(start);
+    oscillator.stop(start + duration + 0.05);
+  });
+}
+
+function schedulePluck(ctx, bus, frequency, start, duration, volume = 0.055, pan = 0) {
+  const gain = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(3100, start);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.linearRampToValueAtTime(volume, start + 0.018);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  filter.connect(gain);
+  pannedNode(ctx, gain, pan, bus);
+  [
+    { ratio: 1, type: "triangle", level: 1 },
+    { ratio: 2.01, type: "sine", level: 0.24 },
+    { ratio: 3.02, type: "sine", level: 0.075 },
+  ].forEach((voice) => {
+    const oscillator = ctx.createOscillator();
+    const voiceGain = ctx.createGain();
+    oscillator.type = voice.type;
+    oscillator.frequency.value = frequency * voice.ratio;
+    voiceGain.gain.value = voice.level;
+    oscillator.connect(voiceGain);
+    voiceGain.connect(filter);
+    oscillator.start(start);
+    oscillator.stop(start + duration + 0.03);
+  });
+}
+
+function scheduleBass(ctx, bus, frequency, start, duration) {
+  const gain = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.value = 420;
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.linearRampToValueAtTime(0.052, start + 0.035);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  filter.connect(gain);
+  gain.connect(bus);
+  const oscillator = ctx.createOscillator();
+  oscillator.type = "sine";
+  oscillator.frequency.value = frequency;
+  oscillator.connect(filter);
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.03);
+}
+
+function scheduleKick(ctx, bus, start, volume) {
+  const oscillator = ctx.createOscillator();
+  const gain = ctx.createGain();
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(115, start);
+  oscillator.frequency.exponentialRampToValueAtTime(46, start + 0.16);
+  gain.gain.setValueAtTime(volume, start);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
+  oscillator.connect(gain);
+  gain.connect(bus);
+  oscillator.start(start);
+  oscillator.stop(start + 0.24);
+}
+
+function scheduleNoise(ctx, bus, start, volume, pan = 0) {
+  const source = ctx.createBufferSource();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  source.buffer = createNoiseBuffer(ctx);
+  filter.type = "bandpass";
+  filter.frequency.value = 6800;
+  filter.Q.value = 0.8;
+  gain.gain.setValueAtTime(volume, start);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.07);
+  source.connect(filter);
+  filter.connect(gain);
+  pannedNode(ctx, gain, pan, bus);
+  source.start(start);
+  source.stop(start + 0.08);
+}
+
+function createPreviewBus(ctx) {
+  const bus = ctx.createGain();
+  const dry = ctx.createGain();
+  const convolver = ctx.createConvolver();
+  const wet = ctx.createGain();
+  const length = Math.floor(ctx.sampleRate * 1.25);
+  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+  for (let channel = 0; channel < 2; channel += 1) {
+    const data = impulse.getChannelData(channel);
+    for (let index = 0; index < length; index += 1) {
+      data[index] = (Math.random() * 2 - 1) * (1 - index / length) ** 3.4;
+    }
+  }
+  dry.gain.value = 0.82;
+  wet.gain.value = 0.18;
+  convolver.buffer = impulse;
+  bus.connect(dry);
+  dry.connect(state.masterGain);
+  bus.connect(convolver);
+  convolver.connect(wet);
+  wet.connect(state.masterGain);
+  return bus;
+}
+
+function schedulePreviewMusic(ctx, bus, start, kind) {
+  const chords = [
+    [146.83, 174.61, 220.0, 293.66],
+    [116.54, 146.83, 174.61, 233.08],
+    [130.81, 174.61, 220.0, 261.63],
+    [110.0, 130.81, 164.81, 220.0],
+  ];
+  const melody = [
+    [0.72, 1.18, 293.66], [1.48, 0.94, 349.23], [2.22, 1.02, 440.0],
+    [3.56, 0.98, 293.66], [4.3, 0.9, 349.23], [5.02, 1.18, 466.16],
+    [6.64, 0.9, 261.63], [7.36, 0.94, 349.23], [8.08, 1.22, 440.0],
+    [9.7, 0.92, 293.66], [10.42, 0.92, 329.63], [11.12, 0.68, 349.23],
+  ];
+
+  chords.forEach((notes, bar) => {
+    const barStart = start + bar * 3;
+    scheduleBass(ctx, bus, notes[0] / 2, barStart, 2.86);
+    notes.forEach((frequency, index) => {
+      schedulePad(ctx, bus, frequency, barStart, 2.9, 0.025, (index - 1.5) * 0.18);
+    });
+  });
+
+  melody.forEach(([offset, duration, frequency], index) => {
+    schedulePluck(ctx, bus, frequency, start + offset, duration, 0.058, index % 2 ? 0.22 : -0.22);
+  });
+
+  for (let beat = 0; beat < 16; beat += 1) {
+    const beatStart = start + beat * 0.75;
+    if ([0, 3, 4, 7, 8, 11, 12, 15].includes(beat)) {
+      scheduleKick(ctx, bus, beatStart, beat % 8 === 0 ? 0.095 : 0.07);
+    }
+    scheduleNoise(ctx, bus, beatStart + 0.375, 0.010, beat % 2 ? -0.2 : 0.2);
+  }
+
+  if (kind === "anomaly") {
+    const motif = [587.33, 659.25, 698.46, 783.99, 880.0, 932.33, 1046.5];
+    [2.72, 7.2].forEach((offset) => {
+      motif.forEach((frequency, index) => {
+        schedulePluck(ctx, bus, frequency, start + offset + index * 0.205, 0.48, 0.095, 0.1);
+      });
+    });
+  }
+}
+
+function playMasterPreview(kind) {
+  stopPreview();
+  const ctx = ensureAudio();
+  if (!ctx) {
+    showToast("当前浏览器无法启动声音。请换用 Safari、Chrome 或 Edge。");
+    return;
+  }
+  const card = $(`[data-master="${kind}"]`);
+  card.querySelector(".master-progress i").style.width = "0";
+  const bus = createPreviewBus(ctx);
+  const start = ctx.currentTime + 0.06;
+  schedulePreviewMusic(ctx, bus, start, kind);
+  state.previewBus = bus;
+  state.currentMaster = kind;
+  state.previewStartedAt = performance.now();
+  ui.masters.forEach((item) => item.classList.remove("playing"));
+  card.classList.add("playing");
+  card.querySelector(".master-play").textContent = "Ⅱ";
+  state.previewMarkTimer = window.setTimeout(() => markMasterPlayed(kind), 4200);
+  state.previewEndTimer = window.setTimeout(() => {
+    markMasterPlayed(kind);
+    stopPreview();
+    card.querySelector(".master-play").textContent = "↺";
+    card.querySelector(".master-progress i").style.width = "100%";
+  }, 12_150);
+
+  const animate = () => {
+    if (!state.previewBus) return;
+    const elapsed = Math.min(12, (performance.now() - state.previewStartedAt) / 1000);
+    card.querySelector(".master-progress i").style.width = `${(elapsed / 12) * 100}%`;
+    if (elapsed < 12) state.previewFrame = window.requestAnimationFrame(animate);
+  };
+  state.previewFrame = window.requestAnimationFrame(animate);
+}
+
+function stopPreview() {
+  window.cancelAnimationFrame(state.previewFrame);
+  window.clearTimeout(state.previewMarkTimer);
+  window.clearTimeout(state.previewEndTimer);
+  state.previewFrame = null;
+  state.previewMarkTimer = null;
+  state.previewEndTimer = null;
+  if (state.previewBus) {
+    const bus = state.previewBus;
+    const ctx = state.audioContext;
+    bus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.025);
+    window.setTimeout(() => bus.disconnect(), 120);
+  }
+  ui.masters.forEach((card) => {
+    card.classList.remove("playing");
+    card.querySelector(".master-play").textContent = "▶";
+  });
+  state.previewBus = null;
+  state.currentMaster = null;
 }
 
 function markMasterPlayed(kind) {
@@ -295,6 +516,7 @@ function markMasterPlayed(kind) {
 }
 
 function goToScene() {
+  stopPreview();
   ui.listenStage.classList.add("hidden");
   ui.corridorStage.classList.remove("hidden");
   state.stage = 2;
@@ -636,9 +858,9 @@ function reset() {
   window.clearTimeout(state.compareTimer);
   state.compareTimer = null;
   state.comparePending = false;
+  stopPreview();
   state.stage = 1;
   state.playedMasters.clear();
-  state.currentMaster = null;
   state.discovered.clear();
   state.hotspots.clear();
   state.solvedDeductions.clear();
@@ -656,10 +878,6 @@ function reset() {
   ui.report.textContent = "生成结案手记";
   ui.reportOutput.classList.add("hidden");
   ui.reportOutput.textContent = "";
-  ui.originalAudio.pause();
-  ui.anomalyAudio.pause();
-  ui.originalAudio.currentTime = 0;
-  ui.anomalyAudio.currentTime = 0;
   ui.masters.forEach((card) => {
     card.classList.remove("playing", "played");
     card.querySelector(".master-play").textContent = "▶";
@@ -697,8 +915,6 @@ function toggleSound() {
   ui.soundToggle.setAttribute("aria-pressed", String(state.soundEnabled));
   ui.soundLabel.textContent = state.soundEnabled ? "声音开启" : "声音关闭";
   if (state.soundEnabled) tone(261.63, 0.12, "sine", 0, 0.08);
-  ui.originalAudio.muted = !state.soundEnabled;
-  ui.anomalyAudio.muted = !state.soundEnabled;
 }
 
 function showToast(message) {
