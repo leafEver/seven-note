@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380" role="img" aria-label="苏遥肖像">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#174b48"/><stop offset="1" stop-color="#10151a"/>
+    </linearGradient>
+    <linearGradient id="hood" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#68aaa0"/><stop offset="1" stop-color="#28484c"/>
+    </linearGradient>
+    <radialGradient id="skin" cx=".4" cy=".28">
+      <stop stop-color="#e7c3a7"/><stop offset="1" stop-color="#aa7869"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence baseFrequency=".75" numOctaves="3" seed="9"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 .1"/></feComponentTransfer>
+      <feBlend in="SourceGraphic" mode="soft-light"/>
+    </filter>
+  </defs>
+  <g filter="url(#grain)">
+    <rect width="300" height="380" rx="18" fill="url(#bg)"/>
+    <g fill="none" stroke="#81e4c2" opacity=".13">
+      <path d="M0 90C49 41 101 140 151 86S246 40 300 97"/>
+      <path d="M0 108C49 59 101 158 151 104S246 58 300 115"/>
+      <path d="M0 126C49 77 101 176 151 122S246 76 300 133"/>
+    </g>
+    <path d="M31 380C39 299 86 251 151 251C216 251 260 298 270 380Z" fill="url(#hood)"/>
+    <path d="M67 269C90 234 116 224 151 224C188 224 222 242 240 275L208 298H94Z" fill="#355d61"/>
+    <path d="M120 201H185V255C173 278 132 279 117 254Z" fill="#bd8674"/>
+    <ellipse cx="151" cy="155" rx="70" ry="82" fill="url(#skin)"/>
+    <path d="M77 159C72 104 99 55 151 57C207 59 231 108 222 169C210 134 198 112 177 95C149 119 119 126 84 130Z" fill="#262029"/>
+    <path d="M81 116C95 61 149 38 200 80C223 99 232 127 226 168C214 121 185 94 149 91C118 91 91 105 81 151Z" fill="#342b34"/>
+    <path d="M88 145C75 212 84 262 109 288M215 141C223 208 213 260 193 285" fill="none" stroke="#342b34" stroke-width="20" stroke-linecap="round"/>
+    <g fill="#211a20">
+      <path d="M112 165C119 158 132 158 140 165M162 165C170 158 182 159 189 166"/>
+    </g>
+    <path d="M139 202C148 208 158 208 166 201" stroke="#824849" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M102 228H201" stroke="#7fd6c1" stroke-width="5" opacity=".65"/>
+    <g transform="translate(20 298) rotate(-6)">
+      <rect width="128" height="67" rx="3" fill="#d4c2aa"/>
+      <path d="M16 19H107M16 32H94M16 45H82" stroke="#73606a" stroke-width="2" opacity=".5"/>
+    </g>
+    <text x="20" y="33" fill="#f4e9da" opacity=".55" font-family="monospace" font-size="11" letter-spacing="4">SU YAO · 03</text>
+  </g>
+</svg>

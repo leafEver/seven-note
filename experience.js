@@ -11,6 +11,9 @@ const ui = {
   objective: $("#sceneObjective"),
   soundToggle: $("#soundToggle"),
   soundLabel: $("#soundLabel"),
+  guide: $("#guideButton"),
+  guideDialog: $("#guideDialog"),
+  closeGuide: $("#closeGuide"),
   channels: $("#channelList"),
   activeTracks: $("#activeTracks"),
   waveBars: $("#waveBars"),
@@ -47,6 +50,22 @@ const channels = [
   { id: "vocal", label: "人声", hint: "VOCAL STEM", freq: 330, type: "sine" },
   { id: "synth", label: "合成器", hint: "SYNTH PAD", freq: 440, type: "triangle" },
 ];
+
+const portraits = {
+  lin: "assets/portrait-lin.svg",
+  zhou: "assets/portrait-zhou.svg",
+  su: "assets/portrait-su.svg",
+  xu: "assets/portrait-xu.svg",
+};
+
+const clueIcons = {
+  "access-log": '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="3" width="16" height="26" rx="2"/><path d="M18 15h4"/><circle cx="11" cy="9" r="1"/></svg>',
+  "private-chat": '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6h17v12H11l-7 5z"/><path d="M12 13h10v10H13l-5 4v-4H4V11"/></svg>',
+  "upload-log": '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="7" width="20" height="14" rx="2"/><path d="M3 25h26M16 19v-9M12 14l4-4 4 4"/></svg>',
+  "live-video": '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="9" r="3"/><path d="M16 12v9M11 16h10M8 27c1-5 4-7 8-7s7 2 8 7"/><path d="M5 6l4 4M27 6l-4 4"/></svg>',
+  "voice-memo": '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 18v-4M8 23V9M12 26V6M16 21V11M20 25V7M24 19v-6M28 16v0"/></svg>',
+  "file-diff": '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="11" height="22" rx="2"/><rect x="18" y="5" width="11" height="22" rx="2"/><path d="M7 12h4M7 17h4M22 12h4M22 19h4"/></svg>',
+};
 
 const state = {
   data: null,
@@ -159,6 +178,11 @@ function updateAudioUi() {
   });
   ui.activeTracks.textContent = `${state.activeTracks.size} / 4`;
   ui.waveBars.classList.toggle("on", state.activeTracks.size > 0);
+  const ready = state.activeTracks.has("vocal") && state.activeTracks.has("synth");
+  ui.compare.classList.toggle("ready", ready);
+  if (!state.comparePending && !state.discovered.has("voice-memo")) {
+    ui.compare.textContent = ready ? "发现异常 · 开始对比" : "对比两版成品";
+  }
 }
 
 function begin() {
@@ -168,6 +192,7 @@ function begin() {
   ui.opening.classList.add("hidden");
   ui.story.classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
+  showToast("第 1 步：先试听“人声”和“合成器”，再点击比对。");
 }
 
 function compareTracks() {
@@ -206,6 +231,7 @@ function goToScene() {
   setProgress(2);
   window.scrollTo({ top: 0, behavior: "smooth" });
   tone(196, 0.35, "sine", 0, 0.08);
+  showToast("第 2 步：四个发光物件都要点开，变成绿色才算检查完成。");
 }
 
 function inspectClue(button) {
@@ -217,21 +243,35 @@ function inspectClue(button) {
     button.classList.add("found");
     tone(392, 0.16, "sine", 0, 0.1);
     renderClueSheet();
+    const clue = state.data.clues.find((item) => item.id === id);
+    showToast(`已记录线索：${clue.title}`);
   }
-  const total = 4;
-  ui.sceneProgress.textContent = `${state.hotspots.size} / ${total}`;
-  ui.toEvidence.disabled = state.hotspots.size < total;
+  updateSceneAction();
 }
 
 function renderClueSheet() {
   const clues = state.data.clues.filter((clue) => state.discovered.has(clue.id));
   ui.clueSheet.innerHTML = clues.map((clue) => `
     <article class="scene-clue">
-      <small>${escapeHtml(clue.time)} · ${escapeHtml(clue.source)}</small>
-      <b>${escapeHtml(clue.title)}</b>
+      <span class="clue-heading">
+        <span class="clue-icon">${clueIcons[clue.id] || ""}</span>
+        <span class="clue-title-wrap">
+          <small>${escapeHtml(clue.time)} · ${escapeHtml(clue.source)}</small>
+          <b>${escapeHtml(clue.title)}</b>
+        </span>
+      </span>
       <p>${escapeHtml(clue.content)}</p>
     </article>
   `).join("");
+}
+
+function updateSceneAction() {
+  const remaining = 4 - state.hotspots.size;
+  ui.sceneProgress.textContent = `${state.hotspots.size} / 4`;
+  ui.toEvidence.disabled = remaining > 0;
+  ui.toEvidence.textContent = remaining > 0
+    ? `还需检查 ${remaining} 处物证`
+    : "把线索钉上证据板";
 }
 
 function goToEvidence() {
@@ -244,15 +284,17 @@ function goToEvidence() {
   setProgress(3);
   renderClueThread();
   window.scrollTo({ top: 0, behavior: "smooth" });
+  showToast("第 3 步：选中一位嫌疑人、一个动机，再钉上三张证据卡。");
 }
 
 function renderSuspects() {
   ui.suspects.innerHTML = state.data.suspects.map((person) => `
     <button class="suspect-card" type="button" data-culprit="${person.id}">
+      <img class="suspect-portrait" src="${portraits[person.id]}" alt="">
       <span class="suspect-initial">${escapeHtml(person.name[0])}</span>
       <b>${escapeHtml(person.name)}</b>
       <small>${escapeHtml(person.role)}</small>
-      <p>${escapeHtml(person.statement)}</p>
+      <span class="suspect-statement">${escapeHtml(person.statement)}</span>
     </button>
   `).join("");
   ui.suspects.querySelectorAll(".suspect-card").forEach((button) => {
@@ -289,8 +331,13 @@ function renderClueThread() {
   const clues = state.data.clues.filter((clue) => state.discovered.has(clue.id));
   ui.clueThread.innerHTML = clues.map((clue) => `
     <button class="thread-clue" type="button" data-clue="${clue.id}" aria-pressed="false">
-      <small>${escapeHtml(clue.time)} · ${escapeHtml(clue.source)}</small>
-      <b>${escapeHtml(clue.title)}</b>
+      <span class="clue-heading">
+        <span class="clue-icon">${clueIcons[clue.id] || ""}</span>
+        <span class="clue-title-wrap">
+          <small>${escapeHtml(clue.time)} · ${escapeHtml(clue.source)}</small>
+          <b>${escapeHtml(clue.title)}</b>
+        </span>
+      </span>
       <p>${escapeHtml(clue.content)}</p>
     </button>
   `).join("");
@@ -449,13 +496,15 @@ function reset() {
   state.answer = null;
   ui.voiceReveal.classList.add("hidden");
   ui.compare.disabled = false;
-  ui.compare.textContent = "比对 AB 母带";
+  ui.compare.textContent = "对比两版成品";
+  ui.compare.classList.remove("ready");
   ui.report.disabled = false;
   ui.report.textContent = "生成结案手记";
   ui.reportOutput.classList.add("hidden");
   ui.reportOutput.textContent = "";
   ui.toEvidence.disabled = true;
   ui.sceneProgress.textContent = "0 / 4";
+  ui.toEvidence.textContent = "还需检查 4 处物证";
   ui.clueSheet.innerHTML = '<p class="empty-state">点击左侧场景中的发光物件。</p>';
   $$(".hotspot").forEach((item) => item.classList.remove("found"));
   $$(".suspect-card, .motive-choice, .thread-clue").forEach((item) => item.classList.remove("selected"));
@@ -491,6 +540,18 @@ function showToast(message) {
   showToast.timer = window.setTimeout(() => ui.toast.classList.add("hidden"), 3200);
 }
 
+function openGuide() {
+  if (typeof ui.guideDialog.showModal === "function") {
+    ui.guideDialog.showModal();
+  } else {
+    ui.guideDialog.setAttribute("open", "");
+  }
+}
+
+function closeGuide() {
+  ui.guideDialog.close();
+}
+
 ui.begin.addEventListener("click", begin);
 ui.compare.addEventListener("click", compareTracks);
 ui.toScene.addEventListener("click", goToScene);
@@ -499,6 +560,11 @@ ui.judge.addEventListener("click", submitCase);
 ui.report.addEventListener("click", generateReport);
 ui.replay.addEventListener("click", reset);
 ui.soundToggle.addEventListener("click", toggleSound);
+ui.guide.addEventListener("click", openGuide);
+ui.closeGuide.addEventListener("click", closeGuide);
+ui.guideDialog.addEventListener("click", (event) => {
+  if (event.target === ui.guideDialog) closeGuide();
+});
 ui.classic.addEventListener("click", () => { window.location.href = "index-classic.html"; });
 ui.homeLink.addEventListener("click", (event) => {
   event.preventDefault();

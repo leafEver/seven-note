@@ -22,18 +22,21 @@
       <i></i>
       <span data-step="3">断</span>
     </nav>
-    <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">
-      <span class="sound-bars"><i></i><i></i><i></i><i></i></span>
-      <span id="soundLabel">声音开启</span>
-    </button>
+    <div class="top-actions">
+      <button class="guide-button" id="guideButton" type="button">怎么玩</button>
+      <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">
+        <span class="sound-bars"><i></i><i></i><i></i><i></i></span>
+        <span id="soundLabel">声音开启</span>
+      </button>
+    </div>
   </header>
 
   <main>
     <section class="opening" id="opening">
       <div class="opening-copy">
         <p class="chapter">21:17 / RELEASE NIGHT</p>
-        <h1>发布前十分钟，<br><em>母带被换掉了。</em></h1>
-        <p class="principle">你是乐队「回声」的临时助理。六份记录、四名成员，只有一条时间线是真的。</p>
+        <h1>发布前十分钟，<br><em>最终成品被换掉了。</em></h1>
+        <p class="principle">你是乐队「回声」的临时助理。发布用的母带被人改动，四名成员各有一套说法，只有一条时间线是真的。</p>
         <div class="play-steps" aria-label="三步玩法">
           <span><b>01</b>听出多出来的音</span>
           <span><b>02</b>在场景里找证据</span>
@@ -45,9 +48,14 @@
         </div>
       </div>
       <div class="hero-vinyl" aria-hidden="true">
+        <div class="hero-cover">
+          <img src="assets/cover-seven-note.svg" alt="">
+        </div>
         <div class="vinyl">
           <div class="label"><small>ECHO / 07</small><b>晚风未寄</b><span>FINAL MASTER</span></div>
         </div>
+        <span class="case-tag tag-one">母带版本 / 02</span>
+        <span class="case-tag tag-two">异常音轨 / +1</span>
         <div class="hero-note-line">
           <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         </div>
@@ -62,36 +70,29 @@
       </div>
 
       <section class="scene-stage" id="listenStage">
-        <div class="studio">
+        <div class="studio illustrated-scene">
+          <img class="scene-art" src="assets/studio-night.svg" alt="夜晚的录音棚，窗外是正在直播的舞台">
           <div class="studio-light"></div>
+          <div class="scene-glass"></div>
           <div class="wall-caption">STUDIO A · 21:16</div>
-          <div class="window">
-            <div class="window-glow"></div>
-            <span>LIVE STAGE</span>
+          <div class="scene-caption">
+            <span>你在这里</span>
+            <b>录音棚控制台</b>
           </div>
-          <div class="record-player">
-            <div class="deck"></div>
-            <div class="vinyl small"></div>
-            <div class="tonearm"></div>
-          </div>
-          <div class="mixer">
-            <div class="faders"><i></i><i></i><i></i><i></i></div>
-            <span>MASTER / A</span>
-          </div>
-          <div class="studio-desk"></div>
         </div>
 
         <aside class="listen-panel">
           <p class="panel-kicker">SOUND LAB</p>
-          <h2>四条音轨，<br>多了一个音。</h2>
-          <p class="panel-copy">点击音轨试听并切换。原曲里，人声与合成器不会在同一小节叠出完整的七音琶音。</p>
+          <h2>四层声音，<br>多了一个音。</h2>
+          <p class="panel-copy">像操作调音台一样，把四层声音逐个打开。原曲里，人声与合成器不会同时叠出完整的七音旋律。</p>
+          <p class="step-tip"><b>先试这条线索</b> 同时开启“人声”和“合成器”，再比对母带。</p>
           <div class="channel-list" id="channelList"></div>
           <div class="audio-readout">
             <span>已开启</span>
             <b id="activeTracks">0 / 4</b>
             <div class="wave" id="waveBars" aria-hidden="true"></div>
           </div>
-          <button class="action-button" id="compareButton" type="button">比对 AB 母带</button>
+          <button class="action-button" id="compareButton" type="button">对比两版成品</button>
           <div class="clue-reveal hidden" id="voiceReveal" aria-live="polite">
             <small>新线索 · 21:14:09</small>
             <h3>录进自动同步的语音备忘</h3>
@@ -102,13 +103,11 @@
       </section>
 
       <section class="scene-stage hidden" id="corridorStage">
-        <div class="corridor">
+        <div class="corridor illustrated-scene">
+          <img class="scene-art" src="assets/corridor-night.svg" alt="唱片棚外的深夜走廊，门上贴着急促的录音提示">
           <div class="corridor-light"></div>
+          <div class="scene-glass"></div>
           <span class="corridor-time">21:17:31</span>
-          <div class="doorroom">
-            <span>STUDIO A</span>
-            <div class="recording-light">● REC</div>
-          </div>
           <button class="hotspot door" data-clue="access-log" type="button">
             <i>⌁</i><b>门禁</b><small>21:12:06</small>
           </button>
@@ -121,13 +120,17 @@
           <button class="hotspot monitor" data-clue="live-video" type="button">
             <i>◉</i><b>直播画面</b><small>21:10–21:25</small>
           </button>
-          <div class="corridor-floor"></div>
+          <div class="scene-caption">
+            <span>调查现场</span>
+            <b>检查四个发光物件</b>
+          </div>
         </div>
 
         <aside class="clue-panel">
           <p class="panel-kicker">THE CORRIDOR</p>
-          <h2>门卡属于林澈，<br>进入者也是他吗？</h2>
+          <h2>门卡属于林澈，<br>进门的人也是他吗？</h2>
           <p class="panel-copy">检查画面里的四件物证。找到门卡、直播、设备和聊天之间的矛盾。</p>
+          <p class="step-tip"><b>不要漏掉</b> 四件物证都点开，图标变成绿色后才能继续。</p>
           <div class="scene-progress"><span>已检查</span><b id="sceneProgress">0 / 4</b></div>
           <div class="clue-sheet" id="clueSheet" aria-live="polite">
             <p class="empty-state">点击左侧场景中的发光物件。</p>
@@ -140,12 +143,18 @@
         <div class="board-heading">
           <div>
             <p class="panel-kicker">CASE BOARD</p>
-            <h2>现在，把故事连起来。</h2>
+            <h2>现在，把证据连起来。</h2>
+            <div class="evidence-steps" aria-label="提交判断的顺序">
+              <span><b>1</b> 选出最可疑的人</span>
+              <span><b>2</b> 选择他的动机</span>
+              <span><b>3</b> 点选三张证据卡</span>
+            </div>
           </div>
           <div class="evidence-counter"><b id="selectedCount">0</b><span>/ 3 条证据</span></div>
         </div>
 
         <div class="proof-board">
+          <img class="board-art" src="assets/case-board.svg" alt="">
           <div class="suspect-row" id="suspectRow"></div>
           <div class="red-string" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="clue-thread" id="clueThread"></div>
@@ -196,6 +205,29 @@
   </main>
 
   <footer><span>ECHO / SEVEN NOTE</span><span>AI 写叙述 · 代码判对错</span></footer>
+  <dialog class="guide-dialog" id="guideDialog">
+    <button class="dialog-close" id="closeGuide" type="button" aria-label="关闭玩法说明">×</button>
+    <p class="panel-kicker">HOW TO PLAY</p>
+    <h2>不用懂技术，<br>只要做三件事。</h2>
+    <div class="guide-grid">
+      <article>
+        <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M16 42V34a24 24 0 0148 0v8M16 42h9v24h-9zM55 42h9v24h-9z"/><path d="M36 54c4 6 10 7 15 2"/></svg>
+        <b>01 · 听</b>
+        <p>开启音轨，找出多出来的第七个音。</p>
+      </article>
+      <article>
+        <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="34" cy="34" r="18"/><path d="M47 47l17 17M27 34h14M34 27v14"/></svg>
+        <b>02 · 看</b>
+        <p>点击场景里的发光物件，收集时间线。</p>
+      </article>
+      <article>
+        <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="18" cy="18" r="7"/><circle cx="62" cy="18" r="7"/><circle cx="40" cy="60" r="7"/><path d="M24 21l31 0M22 24l14 30M58 24l-13 30"/></svg>
+        <b>03 · 断</b>
+        <p>选凶手、动机和三张关键证据，提交判断。</p>
+      </article>
+    </div>
+    <p class="guide-foot">每一项检查都会留下记录。卡住时，就找“还没变成绿色”的物件。</p>
+  </dialog>
   <div class="toast hidden" id="toast" role="status"></div>
   <script src="experience.js"></script>
 </body>

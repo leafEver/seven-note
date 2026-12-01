@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="夜晚的录音棚">
+  <defs>
+    <linearGradient id="room" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#281821"/>
+      <stop offset=".5" stop-color="#15121b"/>
+      <stop offset="1" stop-color="#090b11"/>
+    </linearGradient>
+    <linearGradient id="window" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#31253d"/>
+      <stop offset=".6" stop-color="#12202b"/>
+      <stop offset="1" stop-color="#090d15"/>
+    </linearGradient>
+    <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3c252b"/>
+      <stop offset="1" stop-color="#130e13"/>
+    </linearGradient>
+    <radialGradient id="lamp" cx=".5" cy="0">
+      <stop offset="0" stop-color="#ffdda0" stop-opacity=".64"/>
+      <stop offset=".4" stop-color="#d88769" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#d88769" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stage" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8c334e" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#e08879" stop-opacity=".64"/>
+      <stop offset="1" stop-color="#5b3c93" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="grain">
+      <feTurbulence baseFrequency=".72" numOctaves="4" seed="12"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 .12"/></feComponentTransfer>
+      <feBlend in="SourceGraphic" mode="soft-light"/>
+    </filter>
+  </defs>
+  <g filter="url(#grain)">
+    <rect width="1200" height="900" fill="url(#room)"/>
+    <path d="M0 0H1200V640L0 720Z" fill="#211921"/>
+    <path d="M0 676L1200 590V900H0Z" fill="#0e0c12"/>
+    <path d="M300 0L520 0L790 720H470Z" fill="url(#lamp)" opacity=".7"/>
+    <g opacity=".17" stroke="#f4e9da" stroke-width="1">
+      <path d="M0 164H1200M0 328H1200M0 492H1200"/>
+    </g>
+    <g fill="#17131a">
+      <rect x="0" y="0" width="150" height="654"/>
+      <g>
+        <rect x="18" y="35" width="102" height="65" rx="6"/><rect x="18" y="118" width="102" height="65" rx="6"/>
+        <rect x="18" y="201" width="102" height="65" rx="6"/><rect x="18" y="284" width="102" height="65" rx="6"/>
+        <rect x="18" y="367" width="102" height="65" rx="6"/><rect x="18" y="450" width="102" height="65" rx="6"/>
+        <rect x="18" y="533" width="102" height="65" rx="6"/>
+      </g>
+    </g>
+    <rect x="640" y="80" width="440" height="320" rx="8" fill="#0b0a10" stroke="#3b2b38" stroke-width="12"/>
+    <rect x="665" y="104" width="390" height="270" fill="url(#window)"/>
+    <path d="M665 329L871 263L1055 312V374H665Z" fill="#0c0b10"/>
+    <ellipse cx="862" cy="338" rx="55" ry="55" fill="#111018"/>
+    <circle cx="862" cy="305" r="22" fill="#111018"/>
+    <ellipse cx="862" cy="356" rx="42" ry="48" fill="#111018"/>
+    <path d="M714 102L624 196H792Z" fill="url(#stage)" filter="url(#soft)"/>
+    <path d="M1012 102L927 216H1100Z" fill="url(#stage)" filter="url(#soft)"/>
+    <g stroke="#a6cbe0" stroke-width="2" opacity=".34">
+      <path d="M665 188H1055M665 272H1055M860 104V374"/>
+    </g>
+    <text x="688" y="362" fill="#8d8493" font-family="monospace" font-size="16" letter-spacing="6">LIVE STAGE · ON AIR</text>
+    <rect x="863" y="54" width="2" height="39" fill="#4d414c"/>
+    <path d="M819 65H910L942 90H786Z" fill="#1a151c"/>
+    <circle cx="864" cy="83" r="9" fill="#f1bd6a" opacity=".8"/>
+    <ellipse cx="800" cy="654" rx="510" ry="172" fill="url(#lamp)" opacity=".33"/>
+    <path d="M0 590L1200 518V900H0Z" fill="url(#desk)"/>
+    <path d="M0 590L1200 518" stroke="#a87467" stroke-width="5" opacity=".34"/>
+    <g transform="translate(610 574) rotate(-2)">
+      <rect width="370" height="166" rx="12" fill="#17131a" stroke="#51404c" stroke-width="3"/>
+      <rect x="19" y="18" width="332" height="62" rx="5" fill="#0d1017"/>
+      <path d="M35 57L60 43L86 62L111 35L139 52L168 28L196 47L223 24L252 53L280 41L307 59L333 34" fill="none" stroke="#81e4c2" stroke-width="2" opacity=".76"/>
+      <g fill="#6f253e">
+        <rect x="31" y="105" width="7" height="39" rx="3"/><rect x="65" y="105" width="7" height="39" rx="3"/>
+        <rect x="99" y="105" width="7" height="39" rx="3"/><rect x="133" y="105" width="7" height="39" rx="3"/>
+      </g>
+      <g fill="#f1bd6a">
+        <circle cx="187" cy="118" r="14"/><circle cx="231" cy="118" r="14"/><circle cx="275" cy="118" r="14"/>
+      </g>
+      <text x="256" y="149" fill="#817580" font-family="monospace" font-size="10" letter-spacing="3">ZX02 / MASTER</text>
+    </g>
+    <g transform="translate(274 655) rotate(8)">
+      <rect width="195" height="135" rx="8" fill="#17131a" stroke="#4a3944"/>
+      <circle cx="97" cy="67" r="47" fill="#09090d" stroke="#312b36" stroke-width="8"/>
+      <circle cx="97" cy="67" r="16" fill="#9b3d57"/>
+      <path d="M143 22L170 13" stroke="#b8a08e" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(440 625)">
+      <path d="M24 54C7 37 8 14 25 8C42 2 55 22 47 42L38 62L17 84Z" fill="#c9977c" opacity=".9"/>
+      <path d="M15 84C34 66 54 57 75 48" stroke="#d5b59f" stroke-width="10" stroke-linecap="round"/>
+      <ellipse cx="84" cy="48" rx="13" ry="19" fill="#d5b59f"/>
+    </g>
+    <g transform="translate(769 625)">
+      <rect x="0" y="0" width="88" height="112" rx="8" fill="#d6c7b7" transform="rotate(-7)"/>
+      <g stroke="#6f5960" stroke-width="2" opacity=".5">
+        <path d="M16 31H67M16 47H56M16 63H62M16 79H48" transform="rotate(-7)"/>
+      </g>
+      <text x="48" y="18" fill="#6c1f34" font-family="monospace" font-size="15" font-weight="700" transform="rotate(-7)">07</text>
+    </g>
+    <g transform="translate(1000 600)">
+      <path d="M5 43C5 17 31 2 52 9C74 15 82 38 69 56C57 73 21 76 5 43Z" fill="#e8d5bb"/>
+      <path d="M20 45C21 29 65 28 69 48C58 62 37 64 20 45Z" fill="#322017"/>
+    </g>
+    <g fill="#a7bac8" opacity=".45">
+      <circle cx="105" cy="180" r="2"/><circle cx="972" cy="206" r="1.5"/>
+      <circle cx="1108" cy="165" r="1.5"/>
+    </g>
+  </g>
+</svg>

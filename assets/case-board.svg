@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-label="案件线索板背景">
+  <defs>
+    <linearGradient id="board" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2c2026"/>
+      <stop offset="1" stop-color="#171118"/>
+    </linearGradient>
+    <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse">
+      <path d="M34 0H0V34" fill="none" stroke="#f4e9da" stroke-opacity=".035"/>
+    </pattern>
+    <filter id="grain">
+      <feTurbulence baseFrequency=".8" numOctaves="3" seed="8"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 .12"/></feComponentTransfer>
+      <feBlend in="SourceGraphic" mode="soft-light"/>
+    </filter>
+  </defs>
+  <g filter="url(#grain)">
+    <rect width="1200" height="700" fill="url(#board)"/>
+    <rect width="1200" height="700" fill="url(#grid)"/>
+    <path d="M78 60L111 93M1099 60L1066 93" stroke="#d9c2a8" stroke-opacity=".25" stroke-width="14"/>
+    <g opacity=".16" fill="none" stroke="#f1bd6a">
+      <circle cx="1040" cy="126" r="55"/><circle cx="1040" cy="126" r="33"/>
+    </g>
+    <path d="M79 610H1121" stroke="#f4e9da" stroke-opacity=".08"/>
+  </g>
+</svg>
