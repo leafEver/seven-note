@@ -38,9 +38,9 @@
         <h1>发布前十分钟，<br><em>最终成品被换掉了。</em></h1>
         <p class="principle">你是乐队「回声」的临时助理。发布用的母带被人改动，四名成员各有一套说法，只有一条时间线是真的。</p>
         <div class="play-steps" aria-label="三步玩法">
-          <span><b>01</b>听出多出来的音</span>
-          <span><b>02</b>在场景里找证据</span>
-          <span><b>03</b>指认凶手和动机</span>
+          <span><b>01</b>听出两版差异</span>
+          <span><b>02</b>收集现场物证</span>
+          <span><b>03</b>指认并提交</span>
         </div>
         <div class="opening-actions">
           <button class="play-button" id="beginButton" type="button" disabled>进入录音棚 <span>→</span></button>
@@ -66,7 +66,7 @@
     <section class="story hidden" id="story">
       <div class="story-hud">
         <div><span id="chapterIndex">CHAPTER 01</span><b id="chapterTitle">听见不该存在的声音</b></div>
-        <p id="sceneObjective">目标：在四条音轨中找出母带里的异常</p>
+        <p id="sceneObjective">目标：听出两版成品的差异</p>
       </div>
 
       <section class="scene-stage" id="listenStage">
@@ -83,9 +83,8 @@
 
         <aside class="listen-panel">
           <p class="panel-kicker">SOUND LAB</p>
-          <h2>四层声音，<br>多了一个音。</h2>
-          <p class="panel-copy">先完整听两版成品，不要急着看文字。留意中后段高处有没有一串多出来的旋律。</p>
-          <p class="step-tip"><b>先试这条线索</b> 先听 A，再听 B。B 版中后段会重复出现同一串上行音。</p>
+          <h2>第一件<br>听出差异。</h2>
+          <p class="primary-instruction">先听 A，再听 B。找出听起来不一样的那一处。</p>
           <div class="master-compare" aria-label="对比两版成品">
             <audio id="originalAudio" src="assets/audio/original-master.wav?v=2" preload="metadata"></audio>
             <audio id="anomalyAudio" src="assets/audio/anomaly-master.wav?v=2" preload="metadata"></audio>
@@ -102,18 +101,8 @@
               <span class="master-progress" aria-hidden="true"><i></i></span>
             </button>
           </div>
-          <p class="listen-note" id="listenNote">两版都听到中段后，才能提交你的发现。</p>
+          <p class="listen-note" id="listenNote">先听 A，再听 B。</p>
           <button class="action-button" id="compareButton" type="button" disabled>先听完 A 和 B</button>
-          <details class="stem-drawer">
-            <summary>想进一步确认？拆开四层声音</summary>
-            <p>这一步可选。把声音拆开后，可以观察异常来自哪两层。</p>
-            <div class="channel-list" id="channelList"></div>
-            <div class="audio-readout">
-              <span>已开启</span>
-              <b id="activeTracks">0 / 4</b>
-              <div class="wave" id="waveBars" aria-hidden="true"></div>
-            </div>
-          </details>
           <div class="clue-reveal hidden" id="voiceReveal" aria-live="polite">
             <small>新线索 · 21:14:09</small>
             <h3>自动同步留下了一段语音</h3>
@@ -149,8 +138,8 @@
 
         <aside class="clue-panel">
           <p class="panel-kicker">THE CORRIDOR</p>
-          <h2>点开四个物件，<br>别急着相信记录。</h2>
-          <p class="panel-copy">找出时间、设备和身份对不上的地方。已找到的物件会亮起绿灯。</p>
+          <h2>找出四个疑点。</h2>
+          <p class="primary-instruction">点开四个物件。记录只给出事实，不给答案。</p>
           <div class="scene-progress"><span>已检查</span><b id="sceneProgress">0 / 4</b></div>
           <div class="clue-sheet" id="clueSheet" aria-live="polite">
             <p class="empty-state">从左边的场景开始调查。</p>
@@ -167,7 +156,6 @@
           <div class="logic-node node-b"><small>21:14</small><b>语音</b></div>
           <div class="logic-node node-c"><small>21:16</small><b>上传</b></div>
           <div class="logic-node node-d"><small>21:10–25</small><b>直播</b></div>
-          <p class="deduction-visual-copy">不要猜。先让时间和物件自己说话。</p>
         </div>
         <aside class="deduction-panel">
           <p class="panel-kicker">DETECTIVE NOTES</p>
@@ -255,25 +243,25 @@
   <dialog class="guide-dialog" id="guideDialog">
     <button class="dialog-close" id="closeGuide" type="button" aria-label="关闭玩法说明">×</button>
     <p class="panel-kicker">HOW TO PLAY</p>
-    <h2>不用懂技术，<br>只要做三件事。</h2>
+    <h2>三步完成调查。</h2>
     <div class="guide-grid">
       <article>
         <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M16 42V34a24 24 0 0148 0v8M16 42h9v24h-9zM55 42h9v24h-9z"/><path d="M36 54c4 6 10 7 15 2"/></svg>
         <b>01 · 听</b>
-        <p>开启音轨，找出多出来的第七个音。</p>
+        <p>听 A/B，找出差异。</p>
       </article>
       <article>
         <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="34" cy="34" r="18"/><path d="M47 47l17 17M27 34h14M34 27v14"/></svg>
         <b>02 · 看</b>
-        <p>点击场景里的发光物件，收集时间线。</p>
+        <p>点开四个物件。</p>
       </article>
       <article>
         <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="18" cy="18" r="7"/><circle cx="62" cy="18" r="7"/><circle cx="40" cy="60" r="7"/><path d="M24 21l31 0M22 24l14 30M58 24l-13 30"/></svg>
         <b>03 · 断</b>
-        <p>选凶手、动机和三张关键证据，提交判断。</p>
+        <p>连人物、证词和证据。</p>
       </article>
     </div>
-    <p class="guide-foot">物证里会出现 L.C.、Z.X. 等案件代号。先对照人物档案，再决定把哪三条证据钉在一起。</p>
+    <p class="guide-foot">物证使用案件代号。在证据板上对照人物档案。</p>
   </dialog>
   <dialog class="clue-dialog" id="clueDialog">
     <button class="dialog-close" id="closeClue" type="button" aria-label="关闭物证">×</button>
@@ -282,10 +270,6 @@
       <p class="panel-kicker" id="clueSource">EVIDENCE</p>
       <h2 id="clueTitle">调查记录</h2>
       <p id="clueDescription"></p>
-      <div class="clue-question">
-        <small>留一个问题</small>
-        <b id="clueQuestion">这条记录和哪一条事实冲突？</b>
-      </div>
       <button class="play-button" id="closeClueAction" type="button">记入调查 <span>→</span></button>
     </div>
   </dialog>

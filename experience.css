@@ -82,7 +82,7 @@ button { font: inherit; }
   background: transparent;
   color: var(--gold);
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
 }
 .guide-button:hover { border-color: var(--line-hot); background: rgba(241,189,106,0.06); }
 .sound-toggle {
@@ -93,10 +93,10 @@ button { font: inherit; }
   color: var(--muted);
   background: transparent;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 11px;
 }
 .sound-bars { display: flex; align-items: flex-end; gap: 2px; height: 13px; }
-.sound-bars i { width: 2px; border-radius: 3px; background: var(--gold); animation: meter 1.2s ease-in-out infinite alternate; }
+.sound-bars i { width: 2px; border-radius: 3px; background: var(--gold); }
 .sound-bars i:nth-child(1) { height: 5px; }
 .sound-bars i:nth-child(2) { height: 11px; animation-delay: -0.4s; }
 .sound-bars i:nth-child(3) { height: 8px; animation-delay: -0.7s; }
@@ -114,7 +114,7 @@ main { position: relative; z-index: 2; width: min(1240px, calc(100% - 44px)); ma
 .chapter, .panel-kicker {
   margin: 0 0 14px;
   color: var(--gold);
-  font: 700 10px/1.5 "SFMono-Regular", Consolas, monospace;
+  font: 700 11px/1.5 "SFMono-Regular", Consolas, monospace;
   letter-spacing: 0.15em;
 }
 h1, h2, h3, p { margin-top: 0; }
@@ -134,25 +134,25 @@ h1 em { color: var(--wine-light); font-style: normal; }
 .play-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
   max-width: 650px;
   margin-top: 24px;
 }
 .play-steps span {
-  min-height: 61px;
-  padding: 12px 13px;
+  min-height: 78px;
+  padding: 16px 15px;
   border: 1px solid var(--line);
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.025);
   color: #b2a7a1;
-  font-size: 10px;
-  line-height: 1.45;
+  font-size: 13px;
+  line-height: 1.55;
 }
 .play-steps b {
   display: block;
   margin-bottom: 5px;
   color: var(--gold);
-  font: 700 9px/1 "SFMono-Regular", Consolas, monospace;
+  font: 700 11px/1 "SFMono-Regular", Consolas, monospace;
   letter-spacing: 0.12em;
 }
 .opening-actions { display: flex; align-items: center; gap: 18px; margin-top: 32px; }
@@ -168,7 +168,7 @@ h1 em { color: var(--wine-light); font-style: normal; }
 }
 .play-button:disabled { opacity: 0.4; cursor: wait; }
 .play-button span { margin-left: 15px; }
-.duration { color: #6e6463; font-size: 10px; }
+.duration { color: #807673; font-size: 12px; }
 .hero-vinyl { position: relative; min-height: 540px; display: grid; place-items: center; }
 .hero-cover {
   position: absolute;
@@ -194,7 +194,7 @@ h1 em { color: var(--wine-light); font-style: normal; }
   place-items: center;
   background: repeating-radial-gradient(circle, #211b22 0 5px, #0d0b10 6px 11px);
   box-shadow: 0 42px 100px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255,255,255,0.08);
-  animation: spin 32s linear infinite;
+  opacity: .82;
   translate: 14% 5%;
 }
 .vinyl::before {
@@ -251,8 +251,8 @@ h1 em { color: var(--wine-light); font-style: normal; }
 }
 .story-hud span, .story-hud b { display: block; }
 .story-hud span { color: var(--wine-light); font: 700 9px/1.5 "SFMono-Regular", Consolas, monospace; letter-spacing: 0.13em; }
-.story-hud b { margin-top: 3px; font-size: 22px; }
-.story-hud p { margin-bottom: 0; color: var(--muted); font-size: 11px; }
+.story-hud b { margin-top: 4px; font-size: 26px; }
+.story-hud p { margin-bottom: 0; color: #b8ada7; font-size: 14px; }
 .scene-stage {
   overflow: hidden;
   min-height: 640px;
@@ -359,6 +359,13 @@ h1 em { color: var(--wine-light); font-style: normal; }
 }
 .listen-panel h2, .clue-panel h2 { margin-bottom: 15px; font-size: clamp(31px, 4vw, 48px); line-height: 1.1; letter-spacing: -0.045em; }
 .panel-copy { color: var(--muted); font-size: 12px; line-height: 1.75; }
+.primary-instruction {
+  margin: 0;
+  color: #e3d8d0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.6;
+}
 .step-tip {
   margin: 16px 0 0;
   padding: 11px 13px;
@@ -452,7 +459,7 @@ h1 em { color: var(--wine-light); font-style: normal; }
   background: rgba(244,233,218,.1);
 }
 .master-progress i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--wine-light), var(--gold)); }
-.listen-note { margin: 10px 0 0; color: #918682; font-size: 9px; line-height: 1.55; }
+.listen-note { margin: 10px 0 0; color: #aaa09b; font-size: 12px; line-height: 1.55; }
 .stem-drawer {
   margin-top: 13px;
   border-top: 1px solid var(--line);
@@ -577,7 +584,7 @@ h1 em { color: var(--wine-light); font-style: normal; }
 .phone { left: 48%; bottom: 196px; }
 .laptop { right: 12%; bottom: 168px; }
 .monitor { right: 22%; top: 118px; }
-.scene-progress { display: flex; justify-content: space-between; margin: 20px 0 11px; color: var(--muted); font-size: 10px; }
+.scene-progress { display: flex; justify-content: space-between; margin: 20px 0 11px; color: #b7aca6; font-size: 12px; }
 .scene-progress b { color: var(--gold); font-family: "SFMono-Regular", Consolas, monospace; }
 .clue-sheet {
   min-height: 240px; overflow: auto;
@@ -605,8 +612,8 @@ h1 em { color: var(--wine-light); font-style: normal; }
 .slot-icon { width: 31px; height: 31px; display: grid; place-items: center; color: var(--gold); font-size: 22px; }
 .slot-icon svg { width: 25px; height: 25px; fill: none; stroke: var(--mint); stroke-width: 1.7; }
 .evidence-slot b, .evidence-slot small { display: block; }
-.evidence-slot b { font-size: 11px; }
-.evidence-slot small { margin-top: 4px; color: var(--muted); font-size: 8px; }
+.evidence-slot b { font-size: 13px; }
+.evidence-slot small { margin-top: 4px; color: var(--muted); font-size: 10px; }
 .evidence-slot > i { color: #5f555c; font-style: normal; font-weight: 900; }
 .evidence-slot.found > i { color: var(--mint); }
 .scene-clue {
@@ -661,19 +668,6 @@ h1 em { color: var(--wine-light); font-style: normal; }
 .logic-thread i:nth-child(2) { width: 58%; left: 17%; top: 29%; transform: rotate(36deg); }
 .logic-thread i:nth-child(3) { width: 57%; right: 17%; top: 72%; transform: rotate(177deg); }
 .logic-thread i:nth-child(4) { width: 46%; left: 23%; top: 72%; transform: rotate(-38deg); }
-.deduction-visual-copy {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  top: 48%;
-  width: 190px;
-  margin: 0;
-  transform: translate(-50%, -50%);
-  color: #e1c8a4;
-  text-align: center;
-  font-size: 11px;
-  line-height: 1.7;
-}
 .deduction-panel {
   padding: clamp(28px, 4vw, 50px);
   border-left: 1px solid var(--line);
@@ -696,7 +690,7 @@ h1 em { color: var(--wine-light); font-style: normal; }
   color: #c7bcb7;
   cursor: pointer;
   text-align: left;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.55;
   transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
 }
@@ -705,7 +699,7 @@ h1 em { color: var(--wine-light); font-style: normal; }
 .deduction-option.wrong { border-color: var(--wine-light); background: rgba(161,62,84,.08); animation: nudge 280ms ease; }
 .deduction-option:disabled { cursor: default; }
 .deduction-feedback { margin-top: 16px; padding: 15px; border: 1px solid rgba(241,189,106,.28); border-radius: 10px; background: rgba(241,189,106,.045); }
-.deduction-feedback p { margin-bottom: 8px; color: #c7bbb5; font-size: 11px; line-height: 1.7; }
+.deduction-feedback p { margin-bottom: 8px; color: #d8ccc4; font-size: 14px; line-height: 1.7; }
 .deduction-feedback .next-button { padding-left: 0; }
 
 .evidence-stage { display: block; padding: clamp(24px, 4vw, 50px); }
@@ -782,7 +776,7 @@ h1 em { color: var(--wine-light); font-style: normal; }
 }
 .suspect-card b, .suspect-card small { display: block; }
 .suspect-card b { margin: 12px 5px 0; font-size: 15px; }
-.suspect-card small { margin-top: 3px; color: var(--muted); font-size: 8px; }
+.suspect-card small { margin-top: 3px; color: var(--muted); font-size: 10px; }
 .suspect-card > small { margin-inline: 5px; }
 .testimony-strip, .evidence-detail {
   position: relative;
@@ -835,7 +829,7 @@ h1 em { color: var(--wine-light); font-style: normal; }
 .motive-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .motive-choice {
   min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
-  background: transparent; color: #c5b9b5; cursor: pointer; font-size: 10px; text-align: left;
+  background: transparent; color: #d5cac3; cursor: pointer; font-size: 12px; text-align: left;
 }
 .motive-choice.selected { border-color: var(--gold); color: var(--cream); background: rgba(241,189,106,0.07); }
 .verdict-drawer .action-button { width: 230px; flex: 0 0 auto; }
@@ -946,7 +940,7 @@ footer {
 }
 .clue-dialog-copy { padding: clamp(30px, 5vw, 58px) clamp(24px, 4vw, 44px); }
 .clue-dialog-copy h2 { margin-bottom: 16px; font-size: clamp(30px, 4vw, 46px); line-height: 1.1; letter-spacing: -.045em; }
-.clue-dialog-copy > p:not(.panel-kicker) { color: #bcb1ac; font-size: 12px; line-height: 1.8; }
+.clue-dialog-copy > p:not(.panel-kicker) { color: #cec2ba; font-size: 14px; line-height: 1.8; }
 .clue-question { margin: 24px 0; padding: 16px; border-left: 2px solid var(--gold); background: rgba(241,189,106,.045); }
 .clue-question small, .clue-question b { display: block; }
 .clue-question small { margin-bottom: 6px; color: var(--gold); font-size: 8px; letter-spacing: .1em; }

@@ -64,7 +64,7 @@ cp config.example.json config.json
 | 文件 | 作用 |
 | --- | --- |
 | `index.html` | 新版沉浸式游戏入口 |
-| `experience.js` | 音轨、搜证、证据板和结果页交互 |
+| `experience.js` | A/B 音频、搜证、证据板和结果页交互 |
 | `experience.css` | 录音棚场景、唱片与响应式视觉 |
 | `assets/` | 原创唱片封面、场景插画和人物肖像 |
 | `scripts/generate_audio.py` | 可复现的 A/B 对照音频生成脚本 |

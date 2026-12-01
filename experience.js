@@ -25,10 +25,6 @@ const ui = {
   clueSource: $("#clueSource"),
   clueTitleDialog: $("#clueTitle"),
   clueDescription: $("#clueDescription"),
-  clueQuestion: $("#clueQuestion"),
-  channels: $("#channelList"),
-  activeTracks: $("#activeTracks"),
-  waveBars: $("#waveBars"),
   compare: $("#compareButton"),
   voiceReveal: $("#voiceReveal"),
   toScene: $("#toSceneButton"),
@@ -64,13 +60,6 @@ const ui = {
   homeLink: $("#homeLink"),
   toast: $("#toast"),
 };
-
-const channels = [
-  { id: "drums", label: "鼓组", hint: "DRUM BUS", freq: 82, type: "sine" },
-  { id: "bass", label: "贝斯", hint: "BASS BUS", freq: 110, type: "triangle" },
-  { id: "vocal", label: "人声", hint: "VOCAL STEM", freq: 330, type: "sine" },
-  { id: "synth", label: "合成器", hint: "SYNTH PAD", freq: 440, type: "triangle" },
-];
 
 const portraits = {
   lin: "assets/portrait-lin.svg",
@@ -140,15 +129,6 @@ const clueVisuals = {
     </div>`,
 };
 
-const clueQuestions = {
-  "access-log": "卡属于 L.C.，但 L.C. 的直播画面能解释这次开门吗？",
-  "private-chat": "卡为什么会在别人手里？这句话能解释门禁记录吗？",
-  "upload-log": "“系统自动生成”能解释账号和设备的对应关系吗？",
-  "live-video": "L.C. 不在门口，那么开门的究竟是谁？",
-  "voice-memo": "B 版多出的七音，与这段语音里的旋律是什么关系？",
-  "file-diff": "署名被删、旋律被加，这两件事像一次误传吗？",
-};
-
 const hotspotObjects = [
   { id: "access-log", label: "门禁记录", icon: "⌁" },
   { id: "private-chat", label: "手机私聊", icon: "▤" },
@@ -159,7 +139,6 @@ const hotspotObjects = [
 const state = {
   data: null,
   stage: 1,
-  activeTracks: new Set(),
   playedMasters: new Set(),
   currentMaster: null,
   discovered: new Set(),
@@ -218,18 +197,11 @@ function tone(freq, duration = 0.22, type = "sine", delay = 0, volume = 0.12) {
   oscillator.stop(start + duration + 0.03);
 }
 
-function playAnomaly() {
-  [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77].forEach((freq, index) => {
-    tone(freq, 0.24, "triangle", 0.22 + index * 0.16, 0.15);
-  });
-}
-
 async function boot() {
   try {
     const response = await fetch("game_data.json", { cache: "no-store" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     state.data = await response.json();
-    renderChannels();
     renderSuspects();
     renderMotives();
     renderClueSheet();
@@ -240,42 +212,6 @@ async function boot() {
   }
 }
 
-function renderChannels() {
-  ui.channels.innerHTML = channels.map((channel) => `
-    <button class="channel" type="button" data-channel="${channel.id}" aria-pressed="false">
-      <small>${escapeHtml(channel.hint)}</small>
-      <b><i></i>${escapeHtml(channel.label)}</b>
-    </button>
-  `).join("");
-  ui.channels.querySelectorAll(".channel").forEach((button) => {
-    button.addEventListener("click", () => toggleChannel(button));
-  });
-}
-
-function toggleChannel(button) {
-  const id = button.dataset.channel;
-  if (state.activeTracks.has(id)) {
-    state.activeTracks.delete(id);
-  } else {
-    state.activeTracks.add(id);
-    const channel = channels.find((item) => item.id === id);
-    tone(channel.freq, 0.18, channel.type, 0, 0.14);
-  }
-  updateAudioUi();
-}
-
-function updateAudioUi() {
-  ui.channels.querySelectorAll(".channel").forEach((button) => {
-    const active = state.activeTracks.has(button.dataset.channel);
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
-  ui.activeTracks.textContent = `${state.activeTracks.size} / 4`;
-  ui.waveBars.classList.toggle("on", state.activeTracks.size > 0);
-  const isolated = state.activeTracks.has("vocal") && state.activeTracks.has("synth");
-  ui.channels.classList.toggle("isolated", isolated);
-}
-
 function begin() {
   ensureAudio();
   tone(110, 0.8, "sine", 0, 0.06);
@@ -283,7 +219,6 @@ function begin() {
   ui.opening.classList.add("hidden");
   ui.story.classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
-  showToast("第 1 步：戴上耳机，先听 A，再听 B，留意中后段多出来的高音。");
 }
 
 function compareTracks() {
@@ -291,7 +226,6 @@ function compareTracks() {
   state.comparePending = true;
   ui.compare.disabled = true;
   ui.compare.textContent = "正在标记差异…";
-  playAnomaly();
   state.compareTimer = window.setTimeout(() => {
     state.discovered.add("voice-memo");
     state.discovered.add("file-diff");
@@ -299,7 +233,6 @@ function compareTracks() {
     ui.compare.textContent = "差异已标记";
     state.comparePending = false;
     ui.voiceReveal.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    showToast("你已经听出关键差异。接下来查清楚这串旋律是谁留下的。");
   }, 1350);
 }
 
@@ -353,11 +286,11 @@ function markMasterPlayed(kind) {
   $(`[data-master="${kind}"]`).classList.add("played");
   const remaining = 2 - state.playedMasters.size;
   if (remaining > 0) {
-    ui.listenNote.textContent = "还差一版。再听另一个版本，留意中后段高处。";
+    ui.listenNote.textContent = "再听另一版。";
   } else {
     ui.compare.disabled = false;
-    ui.compare.textContent = "我听到多出来的旋律了";
-    ui.listenNote.textContent = "现在可以提交你的听觉发现。若还不确定，可以重新听一次。";
+    ui.compare.textContent = "我听到差异了";
+    ui.listenNote.textContent = "确定后继续。也可以再听一次。";
   }
 }
 
@@ -367,11 +300,10 @@ function goToScene() {
   state.stage = 2;
   ui.chapterIndex.textContent = "CHAPTER 02";
   ui.chapterTitle.textContent = "门卡背后的时间线";
-  ui.objective.textContent = "目标：检查门禁、直播、设备与聊天，找出矛盾";
+  ui.objective.textContent = "目标：检查现场四件物证";
   setProgress(2);
   window.scrollTo({ top: 0, behavior: "smooth" });
   tone(196, 0.35, "sine", 0, 0.08);
-  showToast("第 2 步：四个发光物件都要点开，变成绿色才算检查完成。");
 }
 
 function inspectClue(button) {
@@ -411,7 +343,6 @@ function openClue(id) {
   ui.clueSource.textContent = `${clue.time} · ${clue.source}`;
   ui.clueTitleDialog.textContent = clue.title;
   ui.clueDescription.textContent = clue.content;
-  ui.clueQuestion.textContent = clueQuestions[id] || "这条记录与哪条事实冲突？";
   if (typeof ui.clueDialog.showModal === "function") ui.clueDialog.showModal();
   else ui.clueDialog.setAttribute("open", "");
 }
@@ -436,7 +367,6 @@ function goToEvidence() {
   setProgress(3);
   renderClueThread();
   window.scrollTo({ top: 0, behavior: "smooth" });
-  showToast("第 3 步：选中一位嫌疑人、一个动机，再钉上三张证据卡。");
 }
 
 function startDeduction() {
@@ -446,7 +376,7 @@ function startDeduction() {
   state.solvedDeductions.clear();
   ui.chapterIndex.textContent = "CHAPTER 03";
   ui.chapterTitle.textContent = "把记录变成推理";
-  ui.objective.textContent = "目标：解释三个矛盾，不要只凭印象选人";
+  ui.objective.textContent = "目标：把时间、人物和设备对应起来";
   setProgress(3);
   renderDeduction();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -477,7 +407,7 @@ function answerDeduction(button, deduction) {
     button.classList.remove("wrong");
     void button.offsetWidth;
     button.classList.add("wrong");
-    ui.deductionFeedbackText.textContent = `还差一步：${deduction.hint}`;
+    ui.deductionFeedbackText.textContent = "这条推理解释不通。再看一遍已经找到的物证。";
     ui.deductionFeedback.classList.remove("hidden");
     tone(155, 0.16, "triangle", 0, 0.07);
     return;
@@ -487,7 +417,7 @@ function answerDeduction(button, deduction) {
   ui.deductionOptions.querySelectorAll(".deduction-option").forEach((item) => {
     item.disabled = true;
   });
-  ui.deductionFeedbackText.textContent = `推理成立：${deduction.explain}`;
+  ui.deductionFeedbackText.textContent = "这条推理已记录。";
   ui.deductionFeedback.classList.remove("hidden");
   const isLast = state.deductionIndex === state.data.deductions.length - 1;
   ui.deductionNext.textContent = isLast ? "带着结论去证据板 →" : "记录这条推理 →";
@@ -707,7 +637,6 @@ function reset() {
   state.compareTimer = null;
   state.comparePending = false;
   state.stage = 1;
-  state.activeTracks.clear();
   state.playedMasters.clear();
   state.currentMaster = null;
   state.discovered.clear();
@@ -736,7 +665,7 @@ function reset() {
     card.querySelector(".master-play").textContent = "▶";
     card.querySelector(".master-progress i").style.width = "0";
   });
-  ui.listenNote.textContent = "两版都听到中段后，才能提交你的发现。";
+  ui.listenNote.textContent = "先听 A，再听 B。";
   ui.toEvidence.disabled = true;
   ui.sceneProgress.textContent = "0 / 4";
   ui.toEvidence.textContent = "还需检查 4 处物证";
@@ -754,9 +683,8 @@ function reset() {
   ui.evidenceStage.classList.add("hidden");
   ui.chapterIndex.textContent = "CHAPTER 01";
   ui.chapterTitle.textContent = "听见不该存在的声音";
-  ui.objective.textContent = "目标：在四条音轨中找出母带里的异常";
+  ui.objective.textContent = "目标：听出两版成品的差异";
   setProgress(1);
-  updateAudioUi();
 }
 
 function setProgress(step) {
