@@ -1,0 +1,512 @@
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+const ui = {
+  begin: $("#beginButton"),
+  opening: $("#opening"),
+  story: $("#story"),
+  result: $("#result"),
+  chapterIndex: $("#chapterIndex"),
+  chapterTitle: $("#chapterTitle"),
+  objective: $("#sceneObjective"),
+  soundToggle: $("#soundToggle"),
+  soundLabel: $("#soundLabel"),
+  channels: $("#channelList"),
+  activeTracks: $("#activeTracks"),
+  waveBars: $("#waveBars"),
+  compare: $("#compareButton"),
+  voiceReveal: $("#voiceReveal"),
+  toScene: $("#toSceneButton"),
+  listenStage: $("#listenStage"),
+  corridorStage: $("#corridorStage"),
+  evidenceStage: $("#evidenceStage"),
+  sceneProgress: $("#sceneProgress"),
+  clueSheet: $("#clueSheet"),
+  toEvidence: $("#toEvidenceButton"),
+  suspects: $("#suspectRow"),
+  motives: $("#motiveRow"),
+  clueThread: $("#clueThread"),
+  selectedCount: $("#selectedCount"),
+  judge: $("#judgeButton"),
+  score: $("#scoreValue"),
+  resultTitle: $("#resultTitle"),
+  resultSummary: $("#resultSummary"),
+  breakdown: $("#resultBreakdown"),
+  truth: $("#truthText"),
+  report: $("#reportButton"),
+  reportOutput: $("#reportOutput"),
+  replay: $("#replayButton"),
+  classic: $("#classicButton"),
+  homeLink: $("#homeLink"),
+  toast: $("#toast"),
+};
+
+const channels = [
+  { id: "drums", label: "鼓组", hint: "DRUM BUS", freq: 82, type: "sine" },
+  { id: "bass", label: "贝斯", hint: "BASS BUS", freq: 110, type: "triangle" },
+  { id: "vocal", label: "人声", hint: "VOCAL STEM", freq: 330, type: "sine" },
+  { id: "synth", label: "合成器", hint: "SYNTH PAD", freq: 440, type: "triangle" },
+];
+
+const state = {
+  data: null,
+  stage: 1,
+  activeTracks: new Set(),
+  discovered: new Set(),
+  hotspots: new Set(),
+  evidence: [],
+  culprit: "",
+  motive: "",
+  result: null,
+  answer: null,
+  audioContext: null,
+  masterGain: null,
+  soundEnabled: true,
+  compareTimer: null,
+  comparePending: false,
+};
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function ensureAudio() {
+  if (!window.AudioContext && !window.webkitAudioContext) return null;
+  if (!state.audioContext) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    state.audioContext = new AudioCtx();
+    state.masterGain = state.audioContext.createGain();
+    state.masterGain.gain.value = state.soundEnabled ? 0.2 : 0;
+    state.masterGain.connect(state.audioContext.destination);
+  }
+  if (state.audioContext.state === "suspended") state.audioContext.resume();
+  return state.audioContext;
+}
+
+function tone(freq, duration = 0.22, type = "sine", delay = 0, volume = 0.12) {
+  if (!state.soundEnabled) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const start = ctx.currentTime + delay;
+  const oscillator = ctx.createOscillator();
+  const gain = ctx.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(freq, start);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  oscillator.connect(gain);
+  gain.connect(state.masterGain);
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.03);
+}
+
+function playAnomaly() {
+  [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77].forEach((freq, index) => {
+    tone(freq, 0.24, "triangle", 0.22 + index * 0.16, 0.15);
+  });
+}
+
+async function boot() {
+  try {
+    const response = await fetch("game_data.json", { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    state.data = await response.json();
+    renderChannels();
+    renderSuspects();
+    renderMotives();
+    ui.begin.disabled = false;
+  } catch (error) {
+    showToast(`案件载入失败：${error.message}`);
+    console.error(error);
+  }
+}
+
+function renderChannels() {
+  ui.channels.innerHTML = channels.map((channel) => `
+    <button class="channel" type="button" data-channel="${channel.id}" aria-pressed="false">
+      <small>${escapeHtml(channel.hint)}</small>
+      <b><i></i>${escapeHtml(channel.label)}</b>
+    </button>
+  `).join("");
+  ui.channels.querySelectorAll(".channel").forEach((button) => {
+    button.addEventListener("click", () => toggleChannel(button));
+  });
+}
+
+function toggleChannel(button) {
+  const id = button.dataset.channel;
+  if (state.activeTracks.has(id)) {
+    state.activeTracks.delete(id);
+  } else {
+    state.activeTracks.add(id);
+    const channel = channels.find((item) => item.id === id);
+    tone(channel.freq, 0.18, channel.type, 0, 0.14);
+  }
+  updateAudioUi();
+}
+
+function updateAudioUi() {
+  ui.channels.querySelectorAll(".channel").forEach((button) => {
+    const active = state.activeTracks.has(button.dataset.channel);
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  ui.activeTracks.textContent = `${state.activeTracks.size} / 4`;
+  ui.waveBars.classList.toggle("on", state.activeTracks.size > 0);
+}
+
+function begin() {
+  ensureAudio();
+  tone(110, 0.8, "sine", 0, 0.06);
+  tone(164.81, 0.8, "triangle", 0.12, 0.04);
+  ui.opening.classList.add("hidden");
+  ui.story.classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function compareTracks() {
+  if (state.comparePending) return;
+  const hasVocal = state.activeTracks.has("vocal");
+  const hasSynth = state.activeTracks.has("synth");
+  tone(164.81, 0.65, "triangle", 0, 0.06);
+  tone(220, 0.65, "sine", 0.18, 0.05);
+  tone(277.18, 0.65, "sine", 0.36, 0.05);
+  if (hasVocal && hasSynth) {
+    state.comparePending = true;
+    ui.compare.disabled = true;
+    ui.compare.textContent = "正在分离叠加音轨…";
+    playAnomaly();
+    state.compareTimer = window.setTimeout(() => {
+      state.discovered.add("voice-memo");
+      state.discovered.add("file-diff");
+      ui.voiceReveal.classList.remove("hidden");
+      ui.compare.textContent = "异常已锁定";
+      state.comparePending = false;
+      ui.voiceReveal.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      showToast("七音琶音已确认：人声与合成器的叠加中出现了额外旋律。");
+    }, 1350);
+  } else {
+    showToast("只听了常轨。请同时开启“人声”和“合成器”，再比对母带。");
+  }
+}
+
+function goToScene() {
+  ui.listenStage.classList.add("hidden");
+  ui.corridorStage.classList.remove("hidden");
+  state.stage = 2;
+  ui.chapterIndex.textContent = "CHAPTER 02";
+  ui.chapterTitle.textContent = "门卡背后的时间线";
+  ui.objective.textContent = "目标：检查门禁、直播、设备与聊天，找出矛盾";
+  setProgress(2);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  tone(196, 0.35, "sine", 0, 0.08);
+}
+
+function inspectClue(button) {
+  const id = button.dataset.clue;
+  if (!state.hotspots.has(id)) {
+    state.hotspots.add(id);
+    state.discovered.add(id);
+    if (id === "upload-log") state.discovered.add("file-diff");
+    button.classList.add("found");
+    tone(392, 0.16, "sine", 0, 0.1);
+    renderClueSheet();
+  }
+  const total = 4;
+  ui.sceneProgress.textContent = `${state.hotspots.size} / ${total}`;
+  ui.toEvidence.disabled = state.hotspots.size < total;
+}
+
+function renderClueSheet() {
+  const clues = state.data.clues.filter((clue) => state.discovered.has(clue.id));
+  ui.clueSheet.innerHTML = clues.map((clue) => `
+    <article class="scene-clue">
+      <small>${escapeHtml(clue.time)} · ${escapeHtml(clue.source)}</small>
+      <b>${escapeHtml(clue.title)}</b>
+      <p>${escapeHtml(clue.content)}</p>
+    </article>
+  `).join("");
+}
+
+function goToEvidence() {
+  ui.corridorStage.classList.add("hidden");
+  ui.evidenceStage.classList.remove("hidden");
+  state.stage = 3;
+  ui.chapterIndex.textContent = "CHAPTER 03";
+  ui.chapterTitle.textContent = "把红色棉线连到真相";
+  ui.objective.textContent = "目标：指出凶手、动机，并选出三条关键证据";
+  setProgress(3);
+  renderClueThread();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderSuspects() {
+  ui.suspects.innerHTML = state.data.suspects.map((person) => `
+    <button class="suspect-card" type="button" data-culprit="${person.id}">
+      <span class="suspect-initial">${escapeHtml(person.name[0])}</span>
+      <b>${escapeHtml(person.name)}</b>
+      <small>${escapeHtml(person.role)}</small>
+      <p>${escapeHtml(person.statement)}</p>
+    </button>
+  `).join("");
+  ui.suspects.querySelectorAll(".suspect-card").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.culprit = button.dataset.culprit;
+      ui.suspects.querySelectorAll(".suspect-card").forEach((item) => {
+        item.classList.toggle("selected", item === button);
+      });
+      updateVerdictUi();
+      tone(220, 0.14, "triangle", 0, 0.08);
+    });
+  });
+}
+
+function renderMotives() {
+  ui.motives.innerHTML = state.data.motive.options.map((option) => `
+    <button class="motive-choice" type="button" data-motive="${option.id}">
+      ${escapeHtml(option.label)}
+    </button>
+  `).join("");
+  ui.motives.querySelectorAll(".motive-choice").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.motive = button.dataset.motive;
+      ui.motives.querySelectorAll(".motive-choice").forEach((item) => {
+        item.classList.toggle("selected", item === button);
+      });
+      updateVerdictUi();
+      tone(261.63, 0.14, "sine", 0, 0.08);
+    });
+  });
+}
+
+function renderClueThread() {
+  const clues = state.data.clues.filter((clue) => state.discovered.has(clue.id));
+  ui.clueThread.innerHTML = clues.map((clue) => `
+    <button class="thread-clue" type="button" data-clue="${clue.id}" aria-pressed="false">
+      <small>${escapeHtml(clue.time)} · ${escapeHtml(clue.source)}</small>
+      <b>${escapeHtml(clue.title)}</b>
+      <p>${escapeHtml(clue.content)}</p>
+    </button>
+  `).join("");
+  ui.clueThread.querySelectorAll(".thread-clue").forEach((button) => {
+    button.addEventListener("click", () => toggleEvidence(button));
+  });
+}
+
+function toggleEvidence(button) {
+  const id = button.dataset.clue;
+  if (state.evidence.includes(id)) {
+    state.evidence = state.evidence.filter((item) => item !== id);
+  } else if (state.evidence.length >= 3) {
+    showToast("证据板只允许钉三张卡片。先取消一张再换。");
+    return;
+  } else {
+    state.evidence.push(id);
+    tone(329.63, 0.13, "triangle", 0, 0.08);
+  }
+  updateVerdictUi();
+}
+
+function updateVerdictUi() {
+  ui.clueThread.querySelectorAll(".thread-clue").forEach((button) => {
+    const selected = state.evidence.includes(button.dataset.clue);
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  ui.selectedCount.textContent = state.evidence.length;
+  ui.judge.disabled = !(state.culprit && state.motive && state.evidence.length === 3);
+}
+
+async function submitCase() {
+  if (ui.judge.disabled) return;
+  ui.judge.disabled = true;
+  const answer = {
+    culprit: state.culprit,
+    motive: state.motive,
+    evidence: [...state.evidence],
+  };
+  state.answer = answer;
+  try {
+    const response = await fetch("api/judge", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(answer),
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    state.result = (await response.json()).result;
+  } catch (error) {
+    state.result = localJudge(answer);
+    showToast("当前为静态展示模式，已使用浏览器内的同一套判定规则。");
+    console.error(error);
+  }
+  renderResult();
+}
+
+async function generateReport() {
+  if (!state.answer) return;
+  ui.report.disabled = true;
+  ui.report.textContent = "正在整理证据…";
+  ui.reportOutput.classList.add("hidden");
+  try {
+    const response = await fetch("api/report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(state.answer),
+    });
+    const payload = await response.json();
+    if (!response.ok || !payload.report) {
+      throw new Error(payload.error || "AI 结案手记暂不可用。");
+    }
+    ui.reportOutput.textContent = payload.report;
+    ui.reportOutput.classList.remove("hidden");
+    ui.report.textContent = "重新生成";
+  } catch (error) {
+    ui.reportOutput.textContent = `${error.message} 代码判定和分数仍然有效。`;
+    ui.reportOutput.classList.remove("hidden");
+    ui.report.textContent = "再次尝试";
+    console.error(error);
+  } finally {
+    ui.report.disabled = false;
+  }
+}
+
+function localJudge(answer) {
+  const data = state.data;
+  const required = new Set(data.evidence.required);
+  const submitted = new Set(answer.evidence);
+  const hits = [...submitted].filter((id) => required.has(id));
+  const missing = [...required].filter((id) => !submitted.has(id));
+  const extras = [...submitted].filter((id) => !required.has(id));
+  const culpritOk = answer.culprit === data.culprit.correct;
+  const motiveOk = answer.motive === data.motive.correct;
+  const evidencePoints = Math.max(0, Math.round(40 * Math.max(0, (hits.length - extras.length * 0.5) / required.size)));
+  const score = (culpritOk ? 35 : 0) + (motiveOk ? 25 : 0) + evidencePoints;
+  const culprit = data.suspects.find((item) => item.id === data.culprit.correct);
+  const motive = data.motive.options.find((item) => item.id === data.motive.correct);
+  const titleById = Object.fromEntries(data.clues.map((item) => [item.id, item.title]));
+  return {
+    score,
+    grade: score === 100 ? "S · 真相还原者" : score >= 75 ? "A · 趋近真相" : score >= 50 ? "B · 线索有缺口" : "C · 重新梳理",
+    passed: score === 100,
+    culprit: { correct: culpritOk, name: culprit.name, points: culpritOk ? 35 : 0 },
+    motive: { correct: motiveOk, label: motive.label, points: motiveOk ? 25 : 0 },
+    evidence: {
+      points: evidencePoints,
+      missing_titles: missing.map((id) => titleById[id]),
+      extra_titles: extras.map((id) => titleById[id]),
+    },
+    truth: data.truth,
+  };
+}
+
+function renderResult() {
+  const result = state.result;
+  ui.story.classList.add("hidden");
+  ui.result.classList.remove("hidden");
+  ui.score.textContent = result.score;
+  ui.resultTitle.textContent = result.grade;
+  ui.resultSummary.textContent = result.passed
+    ? "你不仅找对了人，也让门卡、设备和语音在同一张证据板上闭合。"
+    : "真相已经核验。结果页会指出哪一段证据链还缺少连接。";
+  const evidenceText = [
+    ...(result.evidence.missing_titles || []).map((item) => `缺少：${item}`),
+    ...(result.evidence.extra_titles || []).map((item) => `干扰：${item}`),
+  ].join("；") || "三条关键证据全部命中";
+  ui.breakdown.innerHTML = `
+    <article class="result-item"><span>WHO · ${result.culprit.correct ? "命中" : "偏离"}</span><b>${result.culprit.points} / 35</b><p>真凶：${escapeHtml(result.culprit.name)}</p></article>
+    <article class="result-item"><span>WHY · ${result.motive.correct ? "命中" : "偏离"}</span><b>${result.motive.points} / 25</b><p>动机：${escapeHtml(result.motive.label)}</p></article>
+    <article class="result-item"><span>PROOF · ${result.evidence.points} 分</span><b>${result.evidence.points} / 40</b><p>${escapeHtml(evidenceText)}</p></article>
+  `;
+  ui.truth.textContent = result.truth;
+  setProgress(3);
+  playEndingChord(result.passed);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function playEndingChord(success) {
+  const notes = success ? [261.63, 329.63, 392, 523.25, 659.25] : [220, 261.63, 329.63, 392];
+  notes.forEach((note, index) => tone(note, 1.5, "sine", index * 0.16, 0.08));
+}
+
+function reset() {
+  window.clearTimeout(state.compareTimer);
+  state.compareTimer = null;
+  state.comparePending = false;
+  state.stage = 1;
+  state.activeTracks.clear();
+  state.discovered.clear();
+  state.hotspots.clear();
+  state.evidence = [];
+  state.culprit = "";
+  state.motive = "";
+  state.result = null;
+  state.answer = null;
+  ui.voiceReveal.classList.add("hidden");
+  ui.compare.disabled = false;
+  ui.compare.textContent = "比对 AB 母带";
+  ui.report.disabled = false;
+  ui.report.textContent = "生成结案手记";
+  ui.reportOutput.classList.add("hidden");
+  ui.reportOutput.textContent = "";
+  ui.toEvidence.disabled = true;
+  ui.sceneProgress.textContent = "0 / 4";
+  ui.clueSheet.innerHTML = '<p class="empty-state">点击左侧场景中的发光物件。</p>';
+  $$(".hotspot").forEach((item) => item.classList.remove("found"));
+  $$(".suspect-card, .motive-choice, .thread-clue").forEach((item) => item.classList.remove("selected"));
+  ui.result.classList.add("hidden");
+  ui.opening.classList.remove("hidden");
+  ui.story.classList.add("hidden");
+  ui.listenStage.classList.remove("hidden");
+  ui.corridorStage.classList.add("hidden");
+  ui.evidenceStage.classList.add("hidden");
+  ui.chapterIndex.textContent = "CHAPTER 01";
+  ui.chapterTitle.textContent = "听见不该存在的声音";
+  ui.objective.textContent = "目标：在四条音轨中找出母带里的异常";
+  setProgress(1);
+  updateAudioUi();
+}
+
+function setProgress(step) {
+  $$(".moments span").forEach((item) => item.classList.toggle("active", Number(item.dataset.step) <= step));
+}
+
+function toggleSound() {
+  state.soundEnabled = !state.soundEnabled;
+  if (state.masterGain) state.masterGain.gain.value = state.soundEnabled ? 0.2 : 0;
+  ui.soundToggle.setAttribute("aria-pressed", String(state.soundEnabled));
+  ui.soundLabel.textContent = state.soundEnabled ? "声音开启" : "声音关闭";
+  if (state.soundEnabled) tone(261.63, 0.12, "sine", 0, 0.08);
+}
+
+function showToast(message) {
+  ui.toast.textContent = message;
+  ui.toast.classList.remove("hidden");
+  window.clearTimeout(showToast.timer);
+  showToast.timer = window.setTimeout(() => ui.toast.classList.add("hidden"), 3200);
+}
+
+ui.begin.addEventListener("click", begin);
+ui.compare.addEventListener("click", compareTracks);
+ui.toScene.addEventListener("click", goToScene);
+ui.toEvidence.addEventListener("click", goToEvidence);
+ui.judge.addEventListener("click", submitCase);
+ui.report.addEventListener("click", generateReport);
+ui.replay.addEventListener("click", reset);
+ui.soundToggle.addEventListener("click", toggleSound);
+ui.classic.addEventListener("click", () => { window.location.href = "index-classic.html"; });
+ui.homeLink.addEventListener("click", (event) => {
+  event.preventDefault();
+  reset();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+$$(".hotspot").forEach((button) => {
+  button.addEventListener("click", () => inspectClue(button));
+});
+
+boot();

@@ -3,162 +3,200 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="第七个音：一首校园乐队母带被替换的音乐悬疑推理游戏。">
-  <title>第七个音</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta name="description" content="第七个音：一款可听、可看的校园音乐悬疑推理游戏。">
+  <title>第七个音 · 晚风未寄</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="experience.css">
 </head>
 <body>
-  <div class="noise"></div>
-  <header class="site-header">
-    <div class="wordmark">
-      <span class="record-mark"><i></i></span>
-      <span><b>THE SEVENTH NOTE</b><small>校园音乐悬疑 / CASE 07</small></span>
-    </div>
-    <div class="header-meta">
-      <span id="countdown">T–10:00</span>
-      <button class="ghost-button" id="rulesButton" type="button">判定规则</button>
-    </div>
+  <div class="film-grain" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="identity" href="#" id="homeLink">
+      <span class="groove"></span>
+      <span><b>THE SEVENTH NOTE</b><small>第七个音 · 晚风未寄</small></span>
+    </a>
+    <nav class="moments" aria-label="调查进度">
+      <span data-step="1" class="active">听</span>
+      <i></i>
+      <span data-step="2">看</span>
+      <i></i>
+      <span data-step="3">断</span>
+    </nav>
+    <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">
+      <span class="sound-bars"><i></i><i></i><i></i><i></i></span>
+      <span id="soundLabel">声音开启</span>
+    </button>
   </header>
 
   <main>
-    <section class="hero" id="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">RELEASE NIGHT · 21:17</p>
-        <h1>第七个音</h1>
-        <p class="hero-lead" id="briefing">正在载入案件……</p>
-        <button class="primary-button" id="startButton" type="button" disabled>
-          开始调查 <span>→</span>
-        </button>
-        <p class="promise">线索 6 条 · 嫌疑人 4 名 · 一次完整推理</p>
+    <section class="opening" id="opening">
+      <div class="opening-copy">
+        <p class="chapter">21:17 / RELEASE NIGHT</p>
+        <h1>发布前十分钟，<br><em>母带被换掉了。</em></h1>
+        <p class="principle">你是乐队「回声」的临时助理。六份记录、四名成员，只有一条时间线是真的。</p>
+        <div class="play-steps" aria-label="三步玩法">
+          <span><b>01</b>听出多出来的音</span>
+          <span><b>02</b>在场景里找证据</span>
+          <span><b>03</b>指认凶手和动机</span>
+        </div>
+        <div class="opening-actions">
+          <button class="play-button" id="beginButton" type="button" disabled>进入录音棚 <span>→</span></button>
+          <span class="duration">约 8 分钟 · 轻推理</span>
+        </div>
       </div>
-
-      <div class="record-visual" aria-hidden="true">
-        <div class="record">
-          <div class="record-label">
-            <span>回声乐队</span>
-            <b>晚风未寄</b>
-            <small>FINAL MASTER · 21:17</small>
-          </div>
+      <div class="hero-vinyl" aria-hidden="true">
+        <div class="vinyl">
+          <div class="label"><small>ECHO / 07</small><b>晚风未寄</b><span>FINAL MASTER</span></div>
         </div>
-        <div class="note-strip">
-          <i style="--n: 1"></i><i style="--n: 2"></i><i style="--n: 3"></i>
-          <i style="--n: 4"></i><i style="--n: 5"></i><i style="--n: 6"></i>
-          <i style="--n: 7"></i>
+        <div class="hero-note-line">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         </div>
+        <p>七音琶音 · 00:03:17</p>
       </div>
     </section>
 
-    <section class="case-section hidden" id="caseSection">
-      <div class="case-banner">
-        <div>
-          <p class="eyebrow">THE CASE</p>
-          <h2>发布前十分钟</h2>
-          <p>最终母带被替换。署名消失，多出七音琶音。找出是谁、为什么、凭什么。</p>
-        </div>
-        <div class="case-clock">
-          <span>发布倒计时</span>
-          <b id="caseCountdown">10:00</b>
-        </div>
+    <section class="story hidden" id="story">
+      <div class="story-hud">
+        <div><span id="chapterIndex">CHAPTER 01</span><b id="chapterTitle">听见不该存在的声音</b></div>
+        <p id="sceneObjective">目标：在四条音轨中找出母带里的异常</p>
       </div>
 
-      <section class="block suspects-block">
-        <div class="block-heading">
-          <span>01</span>
-          <div><p>SUSPECTS</p><h3>记住每个人当时在哪</h3></div>
-        </div>
-        <div class="suspect-grid" id="suspectGrid"></div>
-      </section>
-
-      <section class="block">
-        <div class="block-heading">
-          <span>02</span>
-          <div><p>EVIDENCE</p><h3>六条记录，谁在说谎？</h3></div>
-        </div>
-        <div class="clue-grid" id="clueGrid"></div>
-      </section>
-
-      <section class="reasoning-grid">
-        <div class="block">
-          <div class="block-heading">
-            <span>03</span>
-            <div><p>MOTIVE</p><h3>他为什么这样做？</h3></div>
+      <section class="scene-stage" id="listenStage">
+        <div class="studio">
+          <div class="studio-light"></div>
+          <div class="wall-caption">STUDIO A · 21:16</div>
+          <div class="window">
+            <div class="window-glow"></div>
+            <span>LIVE STAGE</span>
           </div>
-          <div class="motive-list" id="motiveList"></div>
-        </div>
-        <aside class="accusation-card">
-          <p class="eyebrow">YOUR VERDICT</p>
-          <h3>提交你的推理</h3>
-          <label>你认为是谁？</label>
-          <div class="culprit-options" id="culpritOptions"></div>
-          <div class="evidence-progress">
-            <span>证据链</span>
-            <b id="evidenceCount">0 / 3</b>
+          <div class="record-player">
+            <div class="deck"></div>
+            <div class="vinyl small"></div>
+            <div class="tonearm"></div>
           </div>
-          <p class="small-note">在上面的六张记录里选择三条。选择会直接决定证据链得分。</p>
-          <button class="primary-button full" id="submitButton" type="button" disabled>
-            提交推理 <span>↗</span>
-          </button>
+          <div class="mixer">
+            <div class="faders"><i></i><i></i><i></i><i></i></div>
+            <span>MASTER / A</span>
+          </div>
+          <div class="studio-desk"></div>
+        </div>
+
+        <aside class="listen-panel">
+          <p class="panel-kicker">SOUND LAB</p>
+          <h2>四条音轨，<br>多了一个音。</h2>
+          <p class="panel-copy">点击音轨试听并切换。原曲里，人声与合成器不会在同一小节叠出完整的七音琶音。</p>
+          <div class="channel-list" id="channelList"></div>
+          <div class="audio-readout">
+            <span>已开启</span>
+            <b id="activeTracks">0 / 4</b>
+            <div class="wave" id="waveBars" aria-hidden="true"></div>
+          </div>
+          <button class="action-button" id="compareButton" type="button">比对 AB 母带</button>
+          <div class="clue-reveal hidden" id="voiceReveal" aria-live="polite">
+            <small>新线索 · 21:14:09</small>
+            <h3>录进自动同步的语音备忘</h3>
+            <p>“这段旋律，总该署我的名字了吧。”随后是七个逐渐上扬的音。</p>
+            <button class="next-button" id="toSceneButton" type="button">去走廊查看时间线 →</button>
+          </div>
         </aside>
       </section>
+
+      <section class="scene-stage hidden" id="corridorStage">
+        <div class="corridor">
+          <div class="corridor-light"></div>
+          <span class="corridor-time">21:17:31</span>
+          <div class="doorroom">
+            <span>STUDIO A</span>
+            <div class="recording-light">● REC</div>
+          </div>
+          <button class="hotspot door" data-clue="access-log" type="button">
+            <i>⌁</i><b>门禁</b><small>21:12:06</small>
+          </button>
+          <button class="hotspot phone" data-clue="private-chat" type="button">
+            <i>▤</i><b>手机</b><small>私人聊天</small>
+          </button>
+          <button class="hotspot laptop" data-clue="upload-log" type="button">
+            <i>▣</i><b>工作电脑</b><small>ZX02</small>
+          </button>
+          <button class="hotspot monitor" data-clue="live-video" type="button">
+            <i>◉</i><b>直播画面</b><small>21:10–21:25</small>
+          </button>
+          <div class="corridor-floor"></div>
+        </div>
+
+        <aside class="clue-panel">
+          <p class="panel-kicker">THE CORRIDOR</p>
+          <h2>门卡属于林澈，<br>进入者也是他吗？</h2>
+          <p class="panel-copy">检查画面里的四件物证。找到门卡、直播、设备和聊天之间的矛盾。</p>
+          <div class="scene-progress"><span>已检查</span><b id="sceneProgress">0 / 4</b></div>
+          <div class="clue-sheet" id="clueSheet" aria-live="polite">
+            <p class="empty-state">点击左侧场景中的发光物件。</p>
+          </div>
+          <button class="action-button" id="toEvidenceButton" type="button" disabled>把线索钉上证据板</button>
+        </aside>
+      </section>
+
+      <section class="scene-stage evidence-stage hidden" id="evidenceStage">
+        <div class="board-heading">
+          <div>
+            <p class="panel-kicker">CASE BOARD</p>
+            <h2>现在，把故事连起来。</h2>
+          </div>
+          <div class="evidence-counter"><b id="selectedCount">0</b><span>/ 3 条证据</span></div>
+        </div>
+
+        <div class="proof-board">
+          <div class="suspect-row" id="suspectRow"></div>
+          <div class="red-string" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="clue-thread" id="clueThread"></div>
+        </div>
+
+        <div class="verdict-drawer">
+          <div>
+            <p class="panel-kicker">WHY</p>
+            <h3>他为什么这样做？</h3>
+            <div class="motive-row" id="motiveRow"></div>
+          </div>
+          <button class="action-button" id="judgeButton" type="button" disabled>提交我的推断</button>
+        </div>
+      </section>
     </section>
 
-    <section class="result-section hidden" id="resultSection">
-      <div class="result-header">
-        <div class="score-disc">
-          <span>SCORE</span>
-          <b id="scoreValue">0</b>
-          <small>/ 100</small>
-        </div>
-        <div>
-          <p class="eyebrow">CASE CLOSED</p>
-          <h2 id="gradeText">等待判定</h2>
-          <p id="resultSummary"></p>
-        </div>
+    <section class="result hidden" id="result">
+      <div class="result-score">
+        <span>YOUR VERDICT</span>
+        <strong id="scoreValue">0</strong>
+        <small>/ 100</small>
       </div>
-
-      <div class="verdict-list" id="verdictList"></div>
-
-      <article class="solution-card">
-        <p class="eyebrow">THE TRUTH</p>
+      <div class="result-copy">
+        <p class="chapter">CASE CLOSED</p>
+        <h2 id="resultTitle">等待判定</h2>
+        <p id="resultSummary"></p>
+      </div>
+      <div class="result-breakdown" id="resultBreakdown"></div>
+      <article class="truth-card">
+        <p class="panel-kicker">THE REAL TIMELINE</p>
         <h3>真正发生的事</h3>
         <p id="truthText"></p>
       </article>
-
       <article class="report-card">
         <div>
-          <p class="eyebrow">AI ENDING · OPTIONAL</p>
-          <h3>让 AI 写一段结案陈词</h3>
-          <p>它只能复述代码已经确认的真相，不能改判、加分或制造新证据。</p>
+          <p class="panel-kicker">AI CASE NOTE · OPTIONAL</p>
+          <h3>让 AI 写一段结案手记</h3>
+          <p>它只能复述代码确认过的事实，不能改变凶手、证据或分数。</p>
         </div>
-        <button class="secondary-button" id="reportButton" type="button">生成结案陈词</button>
+        <button class="ghost-action report-button" id="reportButton" type="button">生成结案手记</button>
       </article>
-      <div class="report-output hidden" id="reportOutput"></div>
-
-      <div class="result-actions">
-        <button class="primary-button" id="restartButton" type="button">重新调查 <span>↺</span></button>
-        <button class="ghost-button" id="backButton" type="button">回到案件首页</button>
+      <div class="report-output hidden" id="reportOutput" aria-live="polite"></div>
+      <div class="ending-actions">
+        <button class="play-button" id="replayButton" type="button">重新调查 <span>↺</span></button>
+        <button class="ghost-action" id="classicButton" type="button">查看经典模式</button>
       </div>
     </section>
   </main>
 
-  <footer>
-    <span>THE SEVENTH NOTE · 2026</span>
-    <span>代码判定对错 · AI 只负责叙述</span>
-  </footer>
-
-  <dialog id="rulesDialog">
-    <button class="dialog-close" id="closeRules" type="button" aria-label="关闭">×</button>
-    <p class="eyebrow">HOW SCORING WORKS</p>
-    <h2>判定规则</h2>
-    <div class="rules">
-      <div><b>35 分</b><span>正确指出替换母带的人。</span></div>
-      <div><b>25 分</b><span>正确判断动机。</span></div>
-      <div><b>40 分</b><span>选出三条关键证据；混入干扰项会扣分。</span></div>
-    </div>
-    <p>嫌疑人、动机和证据由确定性代码验算。结案陈词可以交给模型，但模型不参与判定。</p>
-  </dialog>
-
+  <footer><span>ECHO / SEVEN NOTE</span><span>AI 写叙述 · 代码判对错</span></footer>
   <div class="toast hidden" id="toast" role="status"></div>
-  <script src="app.js"></script>
+  <script src="experience.js"></script>
 </body>
 </html>
